@@ -184,6 +184,8 @@ type PanelRegistry interface {
 
 Los addons `Debuggable` transmiten eventos al panel, mientras que `PanelRegistry` es el contrato implementado por el propio panel para que los addons se registren durante su setup.
 
+**Implementado por:** `ss-keel-gorm`, `ss-keel-mongo`, `ss-keel-redis`, `ss-keel-jwt`, `ss-keel-oauth`, `ss-keel-otel`
+
 ## PanelComponent y DebuggableWithView
 
 Contratos opcionales para addons que quieren una vista personalizada en el panel en vez de la tabla generica de eventos.
