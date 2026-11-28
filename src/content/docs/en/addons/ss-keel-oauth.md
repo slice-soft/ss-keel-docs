@@ -147,7 +147,7 @@ func normalizeOAuthRedirectTokenParam(raw string) string {
 }
 ```
 
-The same generated file also includes `oauthProviderConfig`, `parseOAuthEnabledProviders`, `normalizeOAuthRoutePrefix`, `normalizeOAuthRedirectBase`, `normalizeOAuthSuccessRedirect`, and `normalizeOAuthRedirectTokenParam`. The redirect base defaults to `http://127.0.0.1:7331` when left empty.
+The same generated file also includes `buildOAuthProviderCfg`, `normalizeOAuthRoutePrefix`, `normalizeOAuthRedirectBase`, and `normalizeOAuthRedirectTokenParam`. The redirect base defaults to `http://127.0.0.1:7331` when left empty.
 
 `NewController` still accepts an optional prefix if you wire the addon manually:
 
@@ -236,12 +236,7 @@ credentials are incomplete. Google and GitLab are left as commented lines in the
 generated file: uncomment them, add the two credential fields, and extend
 `oauth.Config` — the library supports all three, only the scaffold is narrower.
 
-:::caution[`OAUTH_ENABLED_PROVIDERS` does nothing]
-Earlier versions documented it as a provider allowlist. It is no longer
-scaffolded and no code reads it, so setting it has no effect. It is still
-advertised in the addon's own metadata, which is why it may appear in the
-DevPanel config view — that is a leftover, tracked in `ss-keel-oauth`.
-:::
+The generated project enables GitHub through its credentials. Example 12 has custom setup code that reads `OAUTH_ENABLED_PROVIDERS`.
 
 When `jwt` was installed standalone first, the CLI also replaces the placeholder `_ = jwtProvider` line with `setupOAuth(app, jwtProvider, appLogger)` and prints a follow-up snippet for a protected `/api/me` route that consumes JWT claims.
 

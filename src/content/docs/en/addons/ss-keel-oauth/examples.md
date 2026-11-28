@@ -5,6 +5,8 @@ description: Real provider login and JWT-protected route examples using ss-keel-
 
 The official runnable project is [`ss-keel-examples/examples/12-oauth`](https://github.com/slice-soft/ss-keel-examples/tree/main/examples/12-oauth).
 
+Example 12 configures all three providers in its own setup. Its `OAUTH_ENABLED_PROVIDERS` setting belongs to the example.
+
 ## Build the manager from typed config
 
 ```go
