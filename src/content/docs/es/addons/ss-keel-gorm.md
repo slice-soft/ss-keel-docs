@@ -157,10 +157,10 @@ type ProductEntity struct {
 
 type ProductRepository struct {
     *database.GormRepository[ProductEntity, string]
-    log *logger.Logger
+    log contracts.Logger
 }
 
-func NewProductRepository(log *logger.Logger, db *database.DBinstance) *ProductRepository {
+func NewProductRepository(log contracts.Logger, db *database.DBinstance) *ProductRepository {
     return &ProductRepository{
         GormRepository: database.NewGormRepository[ProductEntity, string](db),
         log:            log,

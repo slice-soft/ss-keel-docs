@@ -158,10 +158,10 @@ Ejemplo (formato JSON):
 ```go
 type UserService struct {
     repo UserRepository
-    log  *logger.Logger
+    log  contracts.Logger
 }
 
-func NewUserService(repo UserRepository, log *logger.Logger) *UserService {
+func NewUserService(repo UserRepository, log contracts.Logger) *UserService {
     return &UserService{repo: repo, log: log}
 }
 

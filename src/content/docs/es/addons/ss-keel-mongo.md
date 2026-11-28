@@ -167,10 +167,10 @@ type ProductMongoDocument struct {
 
 type ProductRepository struct {
     repo *mongo.MongoRepository[ProductMongoDocument, string]
-    log  *logger.Logger
+    log  contracts.Logger
 }
 
-func NewProductRepository(log *logger.Logger, client *mongo.Client) *ProductRepository {
+func NewProductRepository(log contracts.Logger, client *mongo.Client) *ProductRepository {
     return &ProductRepository{
         repo: mongo.NewRepository[ProductMongoDocument, string](client, "product"),
         log: log,

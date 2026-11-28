@@ -60,10 +60,10 @@ type ProductEntity struct {
 
 type ProductRepository struct {
     *database.GormRepository[ProductEntity, string]
-    log *logger.Logger
+    log contracts.Logger
 }
 
-func NewProductRepository(log *logger.Logger, db *database.DBinstance) *ProductRepository {
+func NewProductRepository(log contracts.Logger, db *database.DBinstance) *ProductRepository {
     return &ProductRepository{
         GormRepository: database.NewGormRepository[ProductEntity, string](db),
         log:            log,
@@ -85,10 +85,10 @@ type ProductMongoDocument struct {
 
 type ProductRepository struct {
     repo *mongo.MongoRepository[ProductMongoDocument, string]
-    log  *logger.Logger
+    log  contracts.Logger
 }
 
-func NewProductRepository(log *logger.Logger, client *mongo.Client) *ProductRepository {
+func NewProductRepository(log contracts.Logger, client *mongo.Client) *ProductRepository {
     return &ProductRepository{
         repo: mongo.NewRepository[ProductMongoDocument, string](client, "product"),
         log: log,
