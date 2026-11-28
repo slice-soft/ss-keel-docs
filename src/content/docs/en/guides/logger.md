@@ -41,7 +41,6 @@ package users
 import (
     "myapp/config"
     "github.com/slice-soft/ss-keel-core/core"
-    "github.com/slice-soft/ss-keel-core/logger"
 )
 
 type Module struct {
@@ -67,16 +66,17 @@ package users
 
 import (
     "context"
+
+    "github.com/slice-soft/ss-keel-core/contracts"
     "github.com/slice-soft/ss-keel-core/core"
-    "github.com/slice-soft/ss-keel-core/logger"
 )
 
 type Service struct {
     repo UserRepository
-    log  *logger.Logger
+    log  contracts.Logger
 }
 
-func NewService(repo UserRepository, log *logger.Logger) *Service {
+func NewService(repo UserRepository, log contracts.Logger) *Service {
     return &Service{repo: repo, log: log}
 }
 
