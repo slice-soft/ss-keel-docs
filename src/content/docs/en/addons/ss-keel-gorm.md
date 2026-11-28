@@ -20,7 +20,7 @@ Supported engines come from the real addon code in `ss-keel-gorm/database`:
 - SQL Server
 - Oracle
 
-**Current stable release:** `v1.7.2` (2026-11-28)
+**Current stable release:** `v1.8.0` (2026-11-28)
 
 ## Browse this addon
 
