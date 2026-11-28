@@ -8,6 +8,10 @@ description: OpenTelemetry instrumentation for Keel — traces, metrics, and aut
 **Implements:** [`contracts.Tracer`](/en/reference/interfaces#tracer)
 **Current stable release:** `v1.3.0` (2026-11-28)
 
+:::note[Upgrading from v1.2 or earlier]
+v1.3.0 renamed span attributes and changed span status and names. Read the [migration guide](/en/migrations/ss-keel-otel-1-3/) before deploying to an environment with dashboards or alerts.
+:::
+
 ## Installation
 
 ```bash

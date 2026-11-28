@@ -22,6 +22,10 @@ Supported engines come from the real addon code in `ss-keel-gorm/database`:
 
 **Current stable release:** `v1.8.0` (2026-11-28)
 
+:::note[Upgrading from v1.7.1 or earlier]
+v1.7.2 switched SQLite to a pure-Go driver (DSN parameters change) and v1.8.0 adds a span per query. See the [migration guide](/en/migrations/ss-keel-gorm-1-8/).
+:::
+
 ## Browse this addon
 
 - [Overview](/en/addons/ss-keel-gorm/overview/)
