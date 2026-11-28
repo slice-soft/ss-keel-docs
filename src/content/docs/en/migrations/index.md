@@ -16,6 +16,8 @@ behaviour and need no migration.
 |---|---|---|
 | `ss-keel-otel` v1.3.0 | Telemetry: attribute keys, span names and status, new metrics | [OpenTelemetry v1.3](/en/migrations/ss-keel-otel-1-3/) |
 | `ss-keel-gorm` v1.7.2 · v1.8.0 | SQLite driver without cgo; a span per query | [GORM v1.7.2 / v1.8](/en/migrations/ss-keel-gorm-1-8/) |
+| `ss-keel-mongo` v1.8.0 · `ss-keel-redis` v1.4.0 | A span per command | [Mongo v1.8 / Redis v1.4](/en/migrations/ss-keel-mongo-redis-tracing/) |
+| `keel` CLI v1.25.0 | `keel add` registers addons with DevPanel; `otelProvider` variable | [CLI v1.25](/en/migrations/keel-cli-1-25/) |
 | `keel` CLI v1.24.0 | Generated code takes `contracts.Logger` | [CLI v1.24](/en/migrations/keel-cli-1-24/) |
 
 ## How to upgrade an addon
