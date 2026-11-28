@@ -76,12 +76,21 @@ Step types supported by CLI today:
 
 - `go_get`
 - `env`
+- `property`
 - `main_import`
 - `main_code`
 - `create_provider_file`
 - `note`
 
 If you use an unknown step type, installation fails.
+
+### `panel`
+
+Optional. `{ "register": "<var>" }` names the variable your `main_code` step
+declares in `cmd/main.go` (for example `db`, `otelProvider`) when its type has
+`RegisterWithPanel`. The CLI then registers it with DevPanel automatically —
+see [`keel add`](/en/cli/add/#panel--devpanel-registration).
+
 
 ### `depends_on`
 

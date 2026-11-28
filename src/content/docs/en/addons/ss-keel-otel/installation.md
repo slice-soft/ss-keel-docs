@@ -19,7 +19,7 @@ go get github.com/slice-soft/ss-keel-otel
 
 - Adds `github.com/slice-soft/ss-keel-otel` to dependencies.
 - Creates `cmd/setup_otel.go`.
-- Injects `_ = setupOtel(app, appLogger)` into `cmd/main.go`.
+- Injects `otelProvider := setupOtel(app, appLogger)` (plus `_ = otelProvider`) into `cmd/main.go`.
 - Appends OTel property keys and `.env` examples.
 
 Generated bootstrap:
@@ -58,7 +58,8 @@ func setupOtel(app *core.App, log contracts.Logger) *ssotel.Provider {
 The following is injected into `cmd/main.go`:
 
 ```go
-_ = setupOtel(app, appLogger)
+otelProvider := setupOtel(app, appLogger)
+_ = otelProvider
 ```
 
 ## Setup order
@@ -72,5 +73,5 @@ This is the order `keel add` generates. Routes registered before `setupOtel` (li
 db := setupGorm(app, appLogger)          // query spans join the request span
 panel := setupDevPanel(app)              // its routes are registered before otel: not traced
 otelProvider := setupOtel(app, appLogger) // spans for every module route registered after it
-otelProvider.RegisterWithPanel(panel)    // optional: span events in the Addons tab
+otelProvider.RegisterWithPanel(panel)    // written by keel add when devpanel is installed
 ```

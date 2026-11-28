@@ -76,12 +76,21 @@ Tipos de paso soportados hoy por el CLI:
 
 - `go_get`
 - `env`
+- `property`
 - `main_import`
 - `main_code`
 - `create_provider_file`
 - `note`
 
 Si usas un tipo de paso desconocido, la instalación falla.
+
+### `panel`
+
+Opcional. `{ "register": "<var>" }` nombra la variable que tu paso `main_code`
+declara en `cmd/main.go` (por ejemplo `db`, `otelProvider`) cuando su tipo
+tiene `RegisterWithPanel`. El CLI la registra en DevPanel automáticamente — ver
+[`keel add`](/es/cli/add/#panel--registro-en-devpanel).
+
 
 ### `depends_on`
 
