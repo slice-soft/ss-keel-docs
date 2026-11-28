@@ -90,7 +90,7 @@ services:
 
 ## Eventos de spans en DevPanel
 
-Con `devpanel` instalado, el provider puede enviar cada span terminado a la pestaña Addons del panel: nombre del span, IDs de traza y de span, duración y atributos. Los 4xx aparecen con nivel `warn` y los 5xx con `error`. Pásale el panel que devuelve `setupDevPanel`:
+Con `devpanel` instalado, el provider puede enviar cada span terminado a la pestaña Addons del panel: nombre del span, IDs de traza y de span, duración y atributos. Los 4xx aparecen con nivel `warn` y los 5xx con `error`. Con keel v1.25+, `keel add` escribe el registro cuando ambos addons están instalados; en proyectos anteriores agrégalo tú:
 
 ```go
 panel := setupDevPanel(app)

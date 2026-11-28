@@ -90,7 +90,7 @@ services:
 
 ## Span events in DevPanel
 
-When `devpanel` is installed, the provider can stream every finished span to the panel's Addons tab: span name, trace and span IDs, duration and attributes. 4xx responses show up at `warn` level, 5xx at `error`. Pass it the panel returned by `setupDevPanel`:
+When `devpanel` is installed, the provider can stream every finished span to the panel's Addons tab: span name, trace and span IDs, duration and attributes. 4xx responses show up at `warn` level, 5xx at `error`. With keel v1.25+, `keel add` writes the registration when both addons are installed; in older projects add it yourself:
 
 ```go
 panel := setupDevPanel(app)

@@ -116,17 +116,20 @@ Lists all Fiber routes registered on the application at a glance.
 
 ### Addons
 
-Shows all addons registered with the panel. Any addon implementing `contracts.Debuggable` streams its `PanelEvents()` live once you pass it the panel returned by `setupDevPanel`:
+Shows all addons registered with the panel. Any addon implementing `contracts.Debuggable` streams its `PanelEvents()` live. `keel add` (v1.25+) writes the registration for official addons in either install order:
 
 ```go
-// cmd/main.go — pass the panel returned by setupDevPanel to each addon
+// cmd/main.go — written by keel add
 db := setupGorm(app, appLogger)
 panel := setupDevPanel(app)
-db.RegisterWithPanel(panel)            // or panel.RegisterAddon(anyDebuggable)
+db.RegisterWithPanel(panel)
 
 otelProvider := setupOtel(app, appLogger)
+_ = otelProvider
 otelProvider.RegisterWithPanel(panel)
 ```
+
+For your own `contracts.Debuggable` values, call `panel.RegisterAddon(value)` yourself.
 
 Addons that also implement `contracts.Manifestable` expose version, capabilities, and resources in the detail view.
 

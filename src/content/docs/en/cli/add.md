@@ -105,12 +105,39 @@ The CLI parses this structure:
 |---|---|
 | `go_get` | Runs `go get <package>` (adds `@latest` if version is omitted) |
 | `env` | Appends `KEY=example` into `.env` and `.env.example` if the key does not exist |
+| `property` | Appends `key=example` to `application.properties` if the key does not exist |
 | `main_import` | Adds import path to `cmd/main.go` if missing |
 | `main_code` | Inserts code into `cmd/main.go`; `guard` avoids duplicates; `anchor` accepts `"before_listen"` or `"before_modules"` |
 | `create_provider_file` | Creates a new Go file (e.g. `cmd/setup_gorm.go`) with a self-contained setup function, keeping `cmd/main.go` clean; `guard` checks for the function signature before creating |
 | `note` | Prints a post-install note after wiring and `go mod tidy` finish |
 
 Unknown step types fail the install.
+
+### `panel` — DevPanel registration
+
+An addon whose setup returns a value implementing
+`RegisterWithPanel(contracts.PanelRegistry)` declares the variable it leaves
+in `cmd/main.go`:
+
+```json
+{
+  "name": "gorm",
+  "panel": { "register": "db" },
+  "steps": [ ... ]
+}
+```
+
+With keel v1.25+, when DevPanel is in `cmd/main.go` the CLI adds
+`db.RegisterWithPanel(panel)` before the modules — whether DevPanel was
+installed before or after the addon. Installing DevPanel last registers every
+addon already listed in `keel.toml`. Removing the addon removes its line, and
+removing DevPanel removes all of them. If the variable is not declared in
+`cmd/main.go` (an older project), the CLI prints the line to add instead of
+writing code that would not compile.
+
+`panel` is a top-level field rather than a step type, so older CLIs ignore it
+and keep installing the addon.
+
 
 ### `create_provider_file` pattern
 
