@@ -6,7 +6,7 @@ description: Instrumentación OpenTelemetry para Keel — trazas, métricas y sp
 `ss-keel-otel` es el addon oficial de observabilidad para Keel. Inicializa el [SDK de OpenTelemetry para Go](https://opentelemetry.io/docs/languages/go/), crea un span raíz por cada petición HTTP y exporta trazas y métricas a través de OTLP a cualquier backend compatible — Grafana, Jaeger, Datadog, New Relic, AWS X-Ray, Honeycomb o tu propio OTel Collector.
 
 **Implementa:** [`contracts.Tracer`](/es/reference/interfaces#tracer)
-**Release estable actual:** `v1.2.0` (2026-11-28)
+**Release estable actual:** `v1.3.0` (2026-11-28)
 
 ## Instalación
 
