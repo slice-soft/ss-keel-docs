@@ -5,12 +5,13 @@ description: What ss-keel-oauth provides for provider login flows in Keel.
 
 `ss-keel-oauth` is the official OAuth2 addon for Keel.
 
-**Current stable release:** `v1.10.0` (2026-04-22)  
+**Current stable release:** `v1.11.0` (2026-05-08)
+
 **Depends on:** [`ss-keel-jwt`](/en/addons/ss-keel-jwt/)
 
 ## What you get
 
-- Provider login flows for Google, GitHub, and GitLab.
+- Generated login setup for GitHub and library support for Google and GitLab.
 - Automatic JWT signing after a successful callback.
 - JSON and frontend redirect callback modes.
 - Generated typed config for provider credentials and route normalization.

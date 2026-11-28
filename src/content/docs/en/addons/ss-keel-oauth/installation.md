@@ -23,13 +23,9 @@ go get github.com/slice-soft/ss-keel-oauth
 - Keeps or creates the JWT provider setup.
 - Creates `cmd/setup_oauth.go`.
 - Replaces the standalone JWT placeholder in `cmd/main.go` with `setupOAuth(app, jwtProvider, appLogger)`.
-- Adds provider config keys and `.env` examples.
+- Adds GitHub credentials and callback settings to `application.properties` and `.env`.
 
-The generated routes use the configured prefix and expose:
+With both GitHub credentials configured and the default prefix, the generated setup exposes:
 
-- `GET /auth/google`
-- `GET /auth/google/callback`
 - `GET /auth/github`
 - `GET /auth/github/callback`
-- `GET /auth/gitlab`
-- `GET /auth/gitlab/callback`

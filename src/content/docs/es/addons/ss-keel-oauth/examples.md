@@ -5,6 +5,8 @@ description: Ejemplos reales de login con proveedores y rutas protegidas usando 
 
 El proyecto ejecutable oficial es [`ss-keel-examples/examples/12-oauth`](https://github.com/slice-soft/ss-keel-examples/tree/main/examples/12-oauth).
 
+El ejemplo 12 configura los tres proveedores en su propio código. La variable `OAUTH_ENABLED_PROVIDERS` pertenece a esa configuración.
+
 ## Construir el manager desde config tipada
 
 ```go
