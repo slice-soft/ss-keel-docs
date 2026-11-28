@@ -20,7 +20,7 @@ Los motores soportados vienen del código real del addon en `ss-keel-gorm/databa
 - SQL Server
 - Oracle
 
-**Release estable actual:** `v1.7.1` (2026-05-08)
+**Release estable actual:** `v1.7.2` (2026-11-28)
 
 ## Navega este addon
 
