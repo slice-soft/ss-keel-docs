@@ -17,13 +17,21 @@ Cada span registra:
 | Atributo | Ejemplo |
 |---|---|
 | `http.request.method` | `GET` |
+| `http.route` | `/users/:id` (ausente si ninguna ruta coincidió) |
 | `url.path` | `/users/123` |
-| `http.route` | `/users/:id` |
-| `server.address` | `api.myapp.com` |
-| `net.peer.ip` | `203.0.113.1` |
+| `url.scheme` | `https` |
+| `server.address` / `server.port` | `api.myapp.com` / `443` |
+| `client.address` | `203.0.113.1` |
+| `user_agent.original` | `curl/8.5.0` |
 | `http.response.status_code` | `200` |
 
-Las respuestas 5xx marcan el span como `ERROR`. Los errores retornados por el handler se registran con `span.RecordError`.
+El span se llama `MÉTODO /ruta` (`GET /users/:id`). Si ninguna ruta coincidió se llama solo `GET`, para que cada ruta 404 aleatoria no cree su propio nombre de span. Siguiendo las convenciones semánticas HTTP, solo las respuestas 5xx y los panics marcan el span como `Error`; los 4xx son errores del cliente y dejan el estado sin definir. Los errores del handler en 5xx se registran con `span.RecordError`.
+
+Solo se trazan las rutas registradas después del middleware. En un proyecto generado `/health` y las rutas del DevPanel van antes, así que no se trazan.
+
+### Spans de base de datos
+
+Con `ss-keel-gorm` v1.8.0 o posterior, cada query es un span hijo de la petición — `SELECT items`, `UPDATE items` — con `db.system`, `db.collection.name`, `db.operation.name`, `db.query.text` (solo placeholders, nunca los valores) y `db.response.returned_rows`. Se desactivan con `database.disable-tracing=true`.
 
 ## Spans manuales en un servicio
 
@@ -82,13 +90,12 @@ services:
 
 ## Eventos de spans en DevPanel
 
-Con `devpanel` instalado, el provider puede enviar cada span terminado a la pestaña Addons del panel: nombre del span, IDs de traza y de span, duración y atributos. Los spans con estado de error aparecen con nivel `error`. Regístralo después de que `setupOtel` retorne:
+Con `devpanel` instalado, el provider puede enviar cada span terminado a la pestaña Addons del panel: nombre del span, IDs de traza y de span, duración y atributos. Los 4xx aparecen con nivel `warn` y los 5xx con `error`. Pásale el panel que devuelve `setupDevPanel`:
 
 ```go
+panel := setupDevPanel(app)
 otelProvider := setupOtel(app, appLogger)
-if panel, ok := app.GetAddon("devpanel").(contracts.PanelRegistry); ok {
-	otelProvider.RegisterWithPanel(panel)
-}
+otelProvider.RegisterWithPanel(panel)
 ```
 
 Solo se generan eventos con `OTEL_ENABLED=true`. El buffer guarda 512 eventos; si nadie los lee, los nuevos se descartan en lugar de frenar las peticiones.

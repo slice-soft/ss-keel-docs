@@ -21,7 +21,14 @@ GET /users/123
 
 ## Métricas
 
-`ss-keel-otel` también inicializa un `MeterProvider` con un lector OTLP periódico. Cualquier librería de instrumentación que llame a `otel.Meter(...)` exportará métricas automáticamente a través del mismo exportador.
+El middleware HTTP registra dos métricas, exportadas por el mismo endpoint OTLP cada 60 segundos (`OTEL_METRIC_EXPORT_INTERVAL`, en milisegundos, lo cambia):
+
+| Métrica | Tipo | Atributos |
+|---|---|---|
+| `http.server.request.duration` (segundos) | histograma | `http.request.method`, `http.route`, `http.response.status_code`, `url.scheme`, `error.type` en 5xx |
+| `http.server.active_requests` | contador up-down | `http.request.method`, `url.scheme` |
+
+El `MeterProvider` también se instala de forma global, así que cualquier librería de instrumentación que llame a `otel.Meter(...)` exporta por él.
 
 ## Atributos de recurso
 

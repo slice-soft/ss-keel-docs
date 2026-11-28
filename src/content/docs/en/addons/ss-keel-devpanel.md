@@ -116,16 +116,16 @@ Lists all Fiber routes registered on the application at a glance.
 
 ### Addons
 
-Shows all addons that have self-registered with the panel. Any addon implementing `contracts.Debuggable` streams its `PanelEvents()` live:
+Shows all addons registered with the panel. Any addon implementing `contracts.Debuggable` streams its `PanelEvents()` live once you pass it the panel returned by `setupDevPanel`:
 
 ```go
-// In your addon's Register step:
-func (a *MyAddon) Register(app *keel.App) error {
-    if panel, ok := app.GetAddon("devpanel").(contracts.PanelRegistry); ok {
-        panel.RegisterAddon(a)
-    }
-    return nil
-}
+// cmd/main.go — pass the panel returned by setupDevPanel to each addon
+db := setupGorm(app, appLogger)
+panel := setupDevPanel(app)
+db.RegisterWithPanel(panel)            // or panel.RegisterAddon(anyDebuggable)
+
+otelProvider := setupOtel(app, appLogger)
+otelProvider.RegisterWithPanel(panel)
 ```
 
 Addons that also implement `contracts.Manifestable` expose version, capabilities, and resources in the detail view.

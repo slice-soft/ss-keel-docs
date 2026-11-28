@@ -65,11 +65,12 @@ _ = setupOtel(app, appLogger)
 
 OTel middleware must be registered **before modules** so every request gets a span. The generated injection point ensures this when combined with the standard `keel new` scaffold.
 
-When `devpanel` is also installed, register the devpanel request middleware first so the panel captures the full span lifecycle:
+This is the order `keel add` generates. Routes registered before `setupOtel` (like `/health` and the DevPanel) get no span:
 
 ```go
-// Correct order in cmd/main.go
-panel := setupDevPanel(app, appLogger)   // captures raw requests
-otel  := setupOtel(app, appLogger)       // wraps requests in spans
-db    := setupGorm(app, appLogger)       // uses spans for query tracing
+// cmd/main.go as generated, plus the DevPanel registration
+db := setupGorm(app, appLogger)          // query spans join the request span
+panel := setupDevPanel(app)              // its routes are registered before otel: not traced
+otelProvider := setupOtel(app, appLogger) // spans for every module route registered after it
+otelProvider.RegisterWithPanel(panel)    // optional: span events in the Addons tab
 ```
