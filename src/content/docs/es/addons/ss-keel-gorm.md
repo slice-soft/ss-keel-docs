@@ -22,6 +22,10 @@ Los motores soportados vienen del código real del addon en `ss-keel-gorm/databa
 
 **Release estable actual:** `v1.8.0` (2026-11-28)
 
+:::note[Si actualizas desde v1.7.1 o anterior]
+v1.7.2 cambió SQLite a un driver en Go puro (cambian los parámetros de la DSN) y v1.8.0 agrega un span por query. Ver la [guía de migración](/es/migrations/ss-keel-gorm-1-8/).
+:::
+
 ## Navega este addon
 
 - [Resumen](/es/addons/ss-keel-gorm/overview/)

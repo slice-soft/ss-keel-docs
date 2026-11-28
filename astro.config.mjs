@@ -161,6 +161,16 @@ export default defineConfig({
                     ],
                 },
                 {
+                    label: 'Migrations',
+                    translations: { es: 'Migraciones' },
+                    items: [
+                        { label: 'Overview',            translations: { es: 'Resumen' },                 slug: 'migrations' },
+                        { label: 'ss-keel-otel v1.3',   translations: { es: 'ss-keel-otel v1.3' },       slug: 'migrations/ss-keel-otel-1-3' },
+                        { label: 'ss-keel-gorm v1.8',   translations: { es: 'ss-keel-gorm v1.8' },       slug: 'migrations/ss-keel-gorm-1-8' },
+                        { label: 'keel CLI v1.24',      translations: { es: 'CLI keel v1.24' },          slug: 'migrations/keel-cli-1-24' },
+                    ],
+                },
+                {
                     label: 'Reference',
                     translations: { es: 'Referencia' },
                     autogenerate: { directory: 'reference' },

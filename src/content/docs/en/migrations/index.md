@@ -1,0 +1,31 @@
+---
+title: Migration guides
+description: What changes when you upgrade a Keel addon or the CLI, and what to do about it.
+---
+
+Keel addons follow semantic versioning, but a minor release can still change
+**observable behaviour** — span names, attribute keys, generated code — that
+dashboards, alerts or your own code depend on. Each guide below lists those
+changes for one release and the exact steps to adopt it.
+
+Upgrading a dependency only affects a project when you run `go get` on it.
+New projects created with `keel new` / `keel add` already start on the latest
+behaviour and need no migration.
+
+| Release | Impact | Guide |
+|---|---|---|
+| `ss-keel-otel` v1.3.0 | Telemetry: attribute keys, span names and status, new metrics | [OpenTelemetry v1.3](/en/migrations/ss-keel-otel-1-3/) |
+| `ss-keel-gorm` v1.7.2 · v1.8.0 | SQLite driver without cgo; a span per query | [GORM v1.7.2 / v1.8](/en/migrations/ss-keel-gorm-1-8/) |
+| `keel` CLI v1.24.0 | Generated code takes `contracts.Logger` | [CLI v1.24](/en/migrations/keel-cli-1-24/) |
+
+## How to upgrade an addon
+
+```bash
+go get github.com/slice-soft/ss-keel-otel@latest
+go mod tidy
+keel doctor
+```
+
+Read the guide **before** deploying to an environment that has dashboards or
+alerts: the code keeps compiling, so nothing fails at build time when a
+query starts returning no data.
