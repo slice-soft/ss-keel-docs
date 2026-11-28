@@ -17,13 +17,21 @@ Each span records:
 | Attribute | Example |
 |---|---|
 | `http.request.method` | `GET` |
+| `http.route` | `/users/:id` (absent when no route matched) |
 | `url.path` | `/users/123` |
-| `http.route` | `/users/:id` |
-| `server.address` | `api.myapp.com` |
-| `net.peer.ip` | `203.0.113.1` |
+| `url.scheme` | `https` |
+| `server.address` / `server.port` | `api.myapp.com` / `443` |
+| `client.address` | `203.0.113.1` |
+| `user_agent.original` | `curl/8.5.0` |
 | `http.response.status_code` | `200` |
 
-5xx responses mark the span as `ERROR`. Errors returned by the handler are recorded with `span.RecordError`.
+The span is named `METHOD /route` (`GET /users/:id`). When no route matched, it is named just `GET`, so random 404 paths do not each create a span name. Following the HTTP semantic conventions, only 5xx responses and panics mark the span as `Error`; 4xx responses are client errors and leave the status unset. Handler errors on 5xx are recorded with `span.RecordError`.
+
+Only routes registered after the middleware are traced. In a generated project `/health` and the DevPanel routes come first, so they are not.
+
+### Database spans
+
+With `ss-keel-gorm` v1.8.0 or later, every query is a child span of the request — `SELECT items`, `UPDATE items` — with `db.system`, `db.collection.name`, `db.operation.name`, `db.query.text` (placeholders only, never bound values) and `db.response.returned_rows`. Turn them off with `database.disable-tracing=true`.
 
 ## Manual spans in a service
 
@@ -82,13 +90,12 @@ services:
 
 ## Span events in DevPanel
 
-When `devpanel` is installed, the provider can stream every finished span to the panel's Addons tab: span name, trace and span IDs, duration and attributes. Spans with an error status show up at `error` level. Register it after `setupOtel` returns:
+When `devpanel` is installed, the provider can stream every finished span to the panel's Addons tab: span name, trace and span IDs, duration and attributes. 4xx responses show up at `warn` level, 5xx at `error`. Pass it the panel returned by `setupDevPanel`:
 
 ```go
+panel := setupDevPanel(app)
 otelProvider := setupOtel(app, appLogger)
-if panel, ok := app.GetAddon("devpanel").(contracts.PanelRegistry); ok {
-	otelProvider.RegisterWithPanel(panel)
-}
+otelProvider.RegisterWithPanel(panel)
 ```
 
 Events are only produced while `OTEL_ENABLED=true`. The buffer holds 512 events; when nobody reads it, new events are dropped instead of slowing requests down.

@@ -65,11 +65,12 @@ _ = setupOtel(app, appLogger)
 
 El middleware OTel debe registrarse **antes de los módulos** para que cada petición reciba un span. El punto de inyección generado garantiza esto en la estructura de `keel new`.
 
-Cuando también está instalado `devpanel`, registra primero el middleware del panel para que capture el ciclo de vida completo del span:
+Este es el orden que genera `keel add`. Las rutas registradas antes de `setupOtel` (como `/health` y el DevPanel) no reciben span:
 
 ```go
-// Orden correcto en cmd/main.go
-panel := setupDevPanel(app, appLogger)   // captura peticiones raw
-otel  := setupOtel(app, appLogger)       // envuelve peticiones en spans
-db    := setupGorm(app, appLogger)       // usa spans para trazado de queries
+// cmd/main.go tal como se genera, más el registro en DevPanel
+db := setupGorm(app, appLogger)          // los spans de queries cuelgan del span de la petición
+panel := setupDevPanel(app)              // sus rutas se registran antes que otel: no se trazan
+otelProvider := setupOtel(app, appLogger) // spans para cada ruta de módulo registrada después
+otelProvider.RegisterWithPanel(panel)    // opcional: eventos de spans en la pestaña Addons
 ```
