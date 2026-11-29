@@ -115,7 +115,9 @@ Comportamiento de `ss-keel-core`: si `Env == "production"`, no monta `GET /docs`
 
 ## 12) Puerto ocupado
 
-`ss-keel-core` intenta buscar el siguiente puerto disponible desde el configurado y lo reporta en logs. Revisa la salida de arranque para confirmar el puerto final.
+Fuera de producción, `ss-keel-core` pasa al siguiente puerto libre y lo registra: `Port 7331 is in use, switching to 7332`. Revisa la salida de arranque para ver el puerto final.
+
+Con `app.env=production` no cambia de puerto: la plataforma envía el tráfico al puerto que asignó, y otro dejaría el servicio inalcanzable. El arranque falla con `port 8080 is already in use`. Busca el proceso que lo ocupa (`ss -ltnp | grep :8080`) o una segunda instancia de la app.
 
 ## Checklist de diagnóstico rápido
 

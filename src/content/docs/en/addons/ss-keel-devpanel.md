@@ -140,6 +140,7 @@ Displays all env vars declared by the panel and each registered `Manifestable` a
 ## Security
 
 - **Always disable in production** — set `KEEL_PANEL_ENABLED=false`.
+- **Safe by default** — since v1.13.0, with `app.env=production` and an empty `panel.secret` the panel turns itself off at startup (its routes answer 404 and no requests are captured), even when `panel.enabled=true`. Set a secret to run it in production on purpose.
 - **Use a secret** — set `KEEL_PANEL_SECRET` to a strong random token and serve over HTTPS when the panel is enabled.
 - `GlobalGuard()` provides defence-in-depth at the app middleware level: any request whose path starts with `Config.Path` receives a 404 immediately when the panel is disabled.
 - Every panel response includes the `X-Keel-Panel: true` header.

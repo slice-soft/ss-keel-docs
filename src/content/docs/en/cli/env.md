@@ -68,7 +68,7 @@ jwt.secret=${JWT_SECRET}
 
 Running `keel env sync` appends to `.env.example`:
 
-```env
+```ini
 PORT=8080
 DB_DSN=
 JWT_SECRET=your-secret-here

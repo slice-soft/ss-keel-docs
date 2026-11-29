@@ -226,6 +226,7 @@ type KConfig struct {
     DisableHealth bool       // desactiva GET /health
 
     Docs DocsConfig
+    CORS CORSConfig
 }
 
 type DocsConfig struct {
@@ -239,6 +240,30 @@ type DocsConfig struct {
     Tags        []DocsTag
 }
 ```
+
+## CORS
+
+Toda App monta un middleware CORS. Sin propiedades `cors.*` permite cualquier
+origen sin credenciales. Configúralo en `application.properties`:
+
+```properties
+cors.allow-origins=${CORS_ORIGINS:http://localhost:4200}
+# Expresión regular contra el header Origin completo.
+cors.allow-origins-pattern=https://([a-z0-9-]+\.)?example\.com
+cors.allow-credentials=true
+# Opcionales:
+# cors.allow-headers=Authorization,Content-Type,X-Tenant-Slug
+# cors.expose-headers=Content-Disposition
+# cors.max-age=600
+# cors.disabled=true      # cuando un gateway ya responde CORS
+```
+
+Un origen se permite si está en la lista, coincide con el patrón o pasa
+`CORSConfig.AllowOriginsFunc` (en código). `cors.allow-credentials=true` necesita
+orígenes explícitos: con `*` la App hace panic al arrancar nombrando las propiedades.
+
+Desde ss-keel-core v0.13.0. Antes CORS estaba fijo en `*` y un segundo middleware
+CORS nunca corría, porque el primero responde el preflight.
 
 ## Docker / entornos de contenedor
 

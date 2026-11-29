@@ -10,7 +10,7 @@ description: Claves generadas, valores por defecto y recetas de conexion a backe
 | application.properties | variable de entorno | Por defecto | Propósito |
 |---|---|---|---|
 | `otel.enabled` | `OTEL_ENABLED` | `false` | Activar/desactivar telemetría |
-| `otel.service-name` | `OTEL_SERVICE_NAME` | `my-app` | Nombre lógico del servicio |
+| `otel.service-name` | `OTEL_SERVICE_NAME` | `app.name` | Nombre lógico del servicio (vacío usa `app.name`) |
 | `otel.service-version` | `OTEL_SERVICE_VERSION` | `0.0.0` | Versión como atributo de recurso |
 | `otel.environment` | `OTEL_ENVIRONMENT` | `development` | Entorno de despliegue |
 | `otel.exporter-otlp-endpoint` | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | Endpoint del collector |

@@ -85,7 +85,15 @@ api := app.Group("/api/v1", authMiddleware, rateLimiter)
 api.Use(&users.UserModule{})
 ```
 
-Todas las rutas del grupo heredan esos middlewares.
+Todas las rutas del grupo heredan esos middlewares.  Un grupo creado dentro de un
+módulo montado en un grupo se anida en él (prefijo y middlewares se suman).
+
+:::caution[Actualiza a ss-keel-core v0.13.0]
+Antes de v0.13.0, `Group.Use(módulo)` registraba las rutas del módulo **sin** el
+prefijo ni los middlewares del grupo: `api.Use(users.New(cfg))` servía `/users`
+sin protección. `Group.RegisterController` no estaba afectado. Ver la
+[guía de migración v0.13](/es/migrations/ss-keel-core-0-13/).
+:::
 
 ## Módulo con shutdown hook
 

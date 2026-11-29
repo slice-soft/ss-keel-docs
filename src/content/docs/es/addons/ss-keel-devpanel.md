@@ -139,6 +139,7 @@ Muestra todas las variables de entorno declaradas por el panel y cada addon `Man
 ## Seguridad
 
 - **Siempre deshabilitar en producción** — establece `KEEL_PANEL_ENABLED=false`.
+- **Seguro por defecto** — desde v1.13.0, con `app.env=production` y `panel.secret` vacío el panel se apaga solo al arrancar (sus rutas responden 404 y no captura peticiones), aunque `panel.enabled=true`. Define un secreto para usarlo en producción a propósito.
 - **Usa un secreto** — establece `KEEL_PANEL_SECRET` con un token aleatorio robusto y sirve sobre HTTPS cuando el panel esté habilitado.
 - `GlobalGuard()` provee defensa en profundidad a nivel de middleware de la app: cualquier request cuya ruta comience con `Config.Path` recibe un 404 inmediatamente cuando el panel está deshabilitado.
 - Cada respuesta del panel incluye el header `X-Keel-Panel: true`.
