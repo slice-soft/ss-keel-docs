@@ -115,7 +115,9 @@ Behavior of `ss-keel-core`: if `Env == "production"`, it does not mount `GET /do
 
 ## 12) Port in use
 
-`ss-keel-core` tries to find the next available port from the configured one and reports it in the logs. Check the startup output to confirm the final port.
+Outside production, `ss-keel-core` moves to the next free port and logs `Port 7331 is in use, switching to 7332`. Check the startup output for the final port.
+
+With `app.env=production` it does not switch: the platform routes traffic to the port it assigned, so another one would leave the service unreachable. Startup fails with `port 8080 is already in use` instead. Find the process holding it (`ss -ltnp | grep :8080`) or a second instance of the app.
 
 ## Quick diagnostic checklist
 

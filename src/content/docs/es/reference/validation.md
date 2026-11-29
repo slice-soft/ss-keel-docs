@@ -41,10 +41,14 @@ errors := validation.Validate(&dto)
 
 ```go
 type FieldError struct {
-    Field   string `json:"field"`
+    Field   string `json:"field"`   // nombre JSON, con la ruta si es anidado: "address.city"
     Message string `json:"message"`
 }
 ```
+
+`Field` usa el tag `json` del struct (el nombre Go si no tiene), así que el
+cliente ve los nombres que envió. Desde ss-keel-core v0.13.0; antes se
+reportaban nombres Go (`Email`).
 
 ## Tags soportados y mensajes
 
@@ -52,14 +56,42 @@ type FieldError struct {
 |---|---|
 | `required` | `this field is required` |
 | `email` | `must be a valid email` |
-| `min=N` | `minimum N characters` |
-| `max=N` | `maximum N characters` |
-| `uuid` | `must be a valid UUID` |
-| `uuid4` | `must be a valid UUID` |
+| `min=N` / `gte=N` | strings: `minimum N characters` · números: `must be at least N` · slices/maps: `minimum N items` |
+| `max=N` / `lte=N` | strings: `maximum N characters` · números: `must be at most N` · slices/maps: `maximum N items` |
+| `oneof=A B` | `must be one of: A, B` |
+| `uuid` / `uuid4` | `must be a valid UUID` |
 | `numeric` | `must be a numeric value` |
 | `url` | `must be a valid URL` |
 
-Para tags no reconocidos, se usa el mensaje crudo de validator como fallback.
+Cualquier otro tag responde `validation failed: <tag>`.
+
+## Reglas propias
+
+Registra el tag una vez al arrancar, antes de la primera petición:
+
+```go
+import (
+    "regexp"
+
+    "github.com/go-playground/validator/v10"
+    "github.com/slice-soft/ss-keel-core/validation"
+)
+
+var slug = regexp.MustCompile(`^[a-z0-9-]+$`)
+
+func main() {
+    err := validation.RegisterValidation("slug", func(fl validator.FieldLevel) bool {
+        return slug.MatchString(fl.Field().String())
+    }, "solo minúsculas, dígitos y -")
+    // ...
+}
+
+type CreateTenantDTO struct {
+    Slug string `json:"slug" validate:"required,slug"`
+}
+```
+
+El mensaje puede llevar un `%s`, que se reemplaza por el parámetro del tag.
 
 ## Integración con ParseBody
 
@@ -81,6 +113,9 @@ Body de respuesta `422`:
 
 ```json
 {
+  "status_code": 422,
+  "code": "VALIDATION_ERROR",
+  "message": "validation error",
   "errors": [
     { "field": "email", "message": "must be a valid email" },
     { "field": "name",  "message": "this field is required" }

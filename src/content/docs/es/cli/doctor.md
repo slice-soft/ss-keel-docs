@@ -85,7 +85,13 @@ deriva del tipo Go (`OrderItemEntity` → `order_item_entities`) y sugiere fijar
 nombre estable. Los módulos con Mongo se omiten: MongoDB crea las colecciones bajo
 demanda.
 
-### 8. Módulo y disponibilidad de build
+### 8. Directivas `replace` locales
+
+- Lee cada `replace` de `go.mod`.
+- `⚠` por cada una que apunta a una ruta de esta máquina (`../ss-keel-core`,
+  `/home/yo/lib`): el proyecto compila aquí y falla en CI, Docker o en otra máquina.
+
+### 9. Módulo y disponibilidad de build
 
 Ejecuta dos comandos de Go:
 

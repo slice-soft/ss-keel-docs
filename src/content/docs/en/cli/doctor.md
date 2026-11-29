@@ -84,7 +84,14 @@ derives from the Go type (`OrderItemEntity` → `order_item_entities`) and sugge
 pinning a stable name. Mongo-backed modules are skipped: MongoDB creates
 collections on demand.
 
-### 8. Module and build readiness
+### 8. Local `replace` directives
+
+- Reads every `replace` in `go.mod`.
+- `⚠` for each one that points at a path on this machine (`../ss-keel-core`,
+  `/home/me/lib`): the project builds here and fails in CI, Docker or on a
+  teammate's machine.
+
+### 9. Module and build readiness
 
 Runs two Go commands:
 

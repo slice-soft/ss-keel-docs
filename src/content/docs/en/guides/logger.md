@@ -109,10 +109,11 @@ log.Info("Server started on port %d", cfg.Port)   // always visible
 log.Debug("Query: %s", query)                      // development only
 log.Warn("Slow response: %dms", ms)                // always visible
 log.Error("Fatal startup error: %v", err)          // log + terminates process
+log.ErrorNoExit("Payment webhook failed: %v", err) // ERROR level, keeps running
 ```
 
 :::caution[Error terminates the process]
-Use `log.Error` only for unrecoverable startup failures (DB unreachable, missing required config). For runtime errors in handlers, return a `*KError`.
+Use `log.Error` only for unrecoverable startup failures (DB unreachable, missing required config). For runtime errors in handlers, return a `*KError`: the App logs 5xx responses with `ErrorNoExit`, cause included. `ErrorNoExit` is a method of `*logger.Logger`, not of `contracts.Logger`.
 :::
 
 ## Automatic request logging

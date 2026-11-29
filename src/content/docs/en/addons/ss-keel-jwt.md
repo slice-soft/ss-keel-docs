@@ -117,7 +117,13 @@ httpx.GET("/profile", profileHandler).
     WithSecured("bearerAuth")
 ```
 
-The middleware reads the `Authorization` header, validates the token (with or without the `Bearer ` prefix), and stores the parsed claims in the request context. It returns `401` on missing or invalid tokens.
+The middleware reads the `Authorization` header, validates the token (with or without the `Bearer ` prefix), and stores the parsed claims in the request context. It returns `401` on missing or invalid tokens, with the body every Keel error has:
+
+```json
+{ "status_code": 401, "code": "UNAUTHORIZED", "message": "invalid or expired token" }
+```
+
+A token must carry this provider's issuer (`jwt.issuer`, or `app.name` in generated projects): services that share a secret do not accept each other's tokens. Both behaviours are new in v1.9.0; see the [migration guide](/en/migrations/ss-keel-core-0-13/#ss-keel-jwt-v190).
 
 ## Access the authenticated payload
 
@@ -125,7 +131,7 @@ The middleware reads the `Authorization` header, validates the token (with or wi
 func profileHandler(c *httpx.Ctx) error {
     claims, ok := jwt.ClaimsFromCtx(c.Ctx)
     if !ok {
-        return c.Status(401).JSON(fiber.Map{"error": "not authenticated"})
+        return core.Unauthorized("not authenticated")
     }
 
     data := claims["data"].(map[string]any)

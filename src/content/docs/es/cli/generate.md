@@ -21,13 +21,16 @@ keel g [type] [name]
 
 - `go.mod`
 - `cmd/main.go`
-- carpeta `internal/`
 
-Si no se cumple, devuelve:
+`internal/` no es obligatorio: los generadores lo crean cuando hace falta (un
+proyecto creado con `keel new --without-starter-module` no lo tiene). Si falta un
+archivo, devuelve:
 
 ```text
-keel generate must be executed inside a Keel project
+keel generate must be executed inside a Keel project (missing cmd/main.go)
 ```
+
+`keel generate --help` lista todos los tipos con sus alias.
 
 ## Formato de `name`
 

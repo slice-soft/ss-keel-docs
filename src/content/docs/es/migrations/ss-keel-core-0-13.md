@@ -1,0 +1,155 @@
+---
+title: Migrar a ss-keel-core v0.13 y los fixes de addons de noviembre 2026
+description: Los módulos montados en un grupo reciben su prefijo y guards, los errores conservan su detalle, CORS se puede configurar — más las versiones de jwt, devpanel, otel, gorm, redis y el CLI que salen con ella.
+---
+
+`ss-keel-core` v0.13.0 corrige comportamiento del que depende un proyecto real:
+cambian rutas, cambia el cuerpo de los errores y un puerto ocupado ahora detiene
+la app en producción. Léelo antes de desplegar.
+
+```bash
+go get github.com/slice-soft/ss-keel-core@v0.13.0
+go mod tidy
+keel doctor
+```
+
+## Los módulos montados en un grupo reciben su prefijo y middlewares
+
+**Es un fix de seguridad.** `Group.Use(módulo)` registraba las rutas del módulo
+en la app, ignorando el grupo:
+
+```go
+api := app.Group("/api", authGuard.Middleware())
+api.Use(users.NewModule(appLogger, db))
+// antes de v0.13: GET /users — sin prefijo /api y SIN guard
+// v0.13:          GET /api/users — protegida
+```
+
+`Group.RegisterController` nunca estuvo afectado.
+
+**Quién debe actuar:** todo proyecto que llame `.Use(...)` sobre un grupo.
+
+1. Lista las rutas antes y después de actualizar (en desarrollo el log de
+   arranque imprime `Route registered: [GET] /api/users`, y
+   `/docs/openapi.json` las lista). Las rutas de módulos agrupados ganan el prefijo.
+2. Actualiza clientes, gateways y health checks que llamaban las rutas sin prefijo.
+3. Si dependías de las rutas sin prefijo, monta esos módulos con `app.Use`.
+4. Comprueba que las rutas protegidas responden `401` sin token.
+
+Un grupo creado dentro de un módulo montado en un grupo se anida en él: los
+prefijos se concatenan y los middlewares externos corren primero.
+
+## Los errores conservan su detalle
+
+El error handler sobrescribía los errores de `ParseBody`. El cliente recibía
+`{"status_code":422,"message":"Unprocessable Entity"}`, nunca los campos que
+fallaron. Ahora:
+
+```json
+{
+  "status_code": 422,
+  "code": "VALIDATION_ERROR",
+  "message": "validation error",
+  "errors": [{ "field": "address.city", "message": "this field is required" }]
+}
+```
+
+| Cambio | Antes | v0.13 |
+|---|---|---|
+| Cuerpo 422 | solo `message` | `code` + `errors[]` |
+| 400 (JSON inválido) | `"message": "Bad Request"` | `"code": "BAD_REQUEST", "message": "invalid request body"` |
+| `errors[].field` | nombre Go (`Email`) | nombre JSON con ruta (`email`, `address.city`) |
+| `min`/`max` en números | `minimum 2000 characters` | `must be at least 2000` |
+| `oneof` | `validation failed: oneof` | `must be one of: A, B` |
+| `error` simple → 500 | `message` = texto del error | `"Internal Server Error"`; el texto solo va al log |
+| petición malformada (fasthttp) | la petición cruda, con headers, en cuerpo y log | `"Bad Request"`; no se registra nada de la petición |
+
+**Quién debe actuar:** frontends que comparan `errors[].field` con nombres Go, y
+handlers que contaban con que el texto de un error simple llegara al cliente —
+devuelve un `*KError` (`core.BadRequest`, `core.Conflict`, …) para mensajes de usuario.
+
+Nuevo: `validation.RegisterValidation(tag, fn, mensaje)` para reglas propias, y
+`ParseBody` ya no hace panic con un body que no es struct (p. ej. un array JSON).
+
+## Logs
+
+- Los 5xx se registran en `ERROR` con su causa mediante el nuevo
+  `(*logger.Logger).ErrorNoExit`. `logger.Error` sigue terminando el proceso.
+- Las alertas que buscaban `WARN HTTP Error [500]` deben buscar `ERROR`.
+
+## CORS se puede configurar
+
+Antes CORS estaba fijo en `*` sin credenciales, y un middleware CORS propio no
+afectaba los preflights. Configúralo con `cors.*` — ver
+[Configuración → CORS](/es/guides/configuration/#cors). Sin propiedades, el
+comportamiento no cambia.
+
+## Un puerto ocupado detiene producción
+
+Fuera de producción la App sigue pasando al siguiente puerto libre. Con
+`app.env=production` ahora falla con `port N is already in use`: en plataformas
+que asignan `PORT`, escuchar en otro puerto dejaba el servicio inalcanzable tras
+su proxy mientras el proceso parecía sano.
+
+## Dependencias
+
+`ss-keel-core` exige `gofiber/fiber/v2` v2.52.12 (antes v2.52.0), por encima del
+fix de CORS de CVE-2024-25124.
+
+---
+
+## ss-keel-jwt v1.9.0
+
+- **Se verifica el issuer.** `ValidateToken` y `Middleware()` rechazan un token
+  cuyo `iss` no es el de este provider (`jwt.issuer`, o `app.name` en proyectos
+  generados). Servicios que comparten `JWT_SECRET` ya no aceptan los tokens del
+  otro. Cambiar el issuer invalida los tokens emitidos: planéalo como una
+  rotación de secreto.
+- **Cuerpo del 401.** El middleware respondía `{"error": "..."}`; ahora responde
+  `{"status_code": 401, "code": "UNAUTHORIZED", "message": "..."}` como todo
+  error Keel. Actualiza los clientes que leían `error`.
+
+## ss-keel-devpanel v1.13.0
+
+Con `app.env=production` y `panel.secret` vacío, el panel se apaga solo al
+arrancar —aunque `panel.enabled=true`— y deja de capturar peticiones. Para
+mantener un panel en producción a propósito, define `KEEL_PANEL_SECRET`.
+
+## ss-keel-otel v1.4.0
+
+`otel.service-name` usa `app.name` por defecto en vez de `my-app`. Los proyectos
+nuevos reciben `otel.service-name=${OTEL_SERVICE_NAME:}`. En un proyecto
+existente, `.env` puede tener aún `OTEL_SERVICE_NAME=my-app` de `keel add otel`:
+pon el nombre de tu servicio o déjalo vacío, y revisa los dashboards filtrados
+por `service.name`.
+
+## ss-keel-gorm v1.8.1
+
+- Las subqueries ya no generan un span raíz ni un evento de DevPanel propio:
+  GORM las arma en modo DryRun y nunca las envía.
+- Los spans de `Table("users AS u")` se llaman `SELECT users`, con
+  `db.collection.name=users` (antes, el alias `u`).
+- Los spans de `Exec`/`Raw` se nombran por su palabra SQL (`UPDATE`, `SELECT`), no `RAW`.
+- Vuelve a requerir Go 1.25.0 (v1.8.0 exigía 1.25.7 por go-mssqldb).
+
+## ss-keel-redis v1.4.1
+
+Vuelve a requerir Go 1.25.0 (v1.4.0 declaraba 1.25.7 sin necesitarlo).
+
+## CLI keel v1.26.0
+
+- `keel add`, `keel generate` y `keel addon` funcionan en proyectos creados con
+  `keel new --without-starter-module` (exigían un directorio `internal/`).
+- Las llamadas de una línea repetidas en `cmd/main.go` (`app.Use(...)`,
+  `x.RegisterWithPanel(panel)`) se insertan juntas, sin una línea en blanco cada una.
+- `keel generate --help` lista los tipos de componente.
+- `keel doctor` avisa de directivas `replace` que apuntan a una ruta local.
+
+## Checklist de despliegue
+
+1. Actualiza: `keel upgrade`, luego `go get` de core y de los addons que uses; `go mod tidy`.
+2. Compara la lista de rutas (`/docs/openapi.json`) con la versión anterior.
+3. Busca en el frontend comparaciones con `errors[].field` y lecturas de `.error` en 401.
+4. Define `KEEL_PANEL_SECRET` o `KEEL_PANEL_ENABLED=false` explícitamente en producción.
+5. Define `OTEL_SERVICE_NAME` (o déjalo vacío) y revisa los dashboards de trazas.
+6. Pasa las alertas de `HTTP Error [5xx]` de `WARN` a `ERROR`.

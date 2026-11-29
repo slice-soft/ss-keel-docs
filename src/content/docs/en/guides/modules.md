@@ -85,7 +85,15 @@ api := app.Group("/api/v1", authMiddleware, rateLimiter)
 api.Use(&users.UserModule{})
 ```
 
-All routes in the group inherit those middlewares.
+All routes in the group inherit those middlewares. A group created inside a
+module mounted on a group nests under it (prefix and middlewares add up).
+
+:::caution[Upgrade to ss-keel-core v0.13.0]
+Before v0.13.0, `Group.Use(module)` registered the module's routes **without**
+the group prefix or middlewares: `api.Use(users.New(cfg))` served `/users`
+unguarded. `Group.RegisterController` was not affected. See the
+[v0.13 migration guide](/en/migrations/ss-keel-core-0-13/).
+:::
 
 ## Module with shutdown hook
 

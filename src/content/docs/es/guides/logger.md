@@ -109,10 +109,11 @@ log.Info("Servidor iniciado en puerto %d", cfg.Port)   // siempre visible
 log.Debug("Query: %s", query)                          // solo desarrollo
 log.Warn("Respuesta lenta: %dms", ms)                  // siempre visible
 log.Error("Error fatal de arranque: %v", err)          // log + termina proceso
+log.ErrorNoExit("Falló el webhook de pago: %v", err)   // nivel ERROR, sigue corriendo
 ```
 
 :::caution[Error termina el proceso]
-Usa `log.Error` solo en fallos irrecuperables de arranque (BD inaccesible, config obligatoria ausente). Para errores en runtime de handlers, devuelve un `*KError`.
+Usa `log.Error` solo en fallos irrecuperables de arranque (BD inaccesible, config obligatoria ausente). Para errores en runtime de handlers, devuelve un `*KError`: la App registra los 5xx con `ErrorNoExit`, causa incluida. `ErrorNoExit` es un método de `*logger.Logger`, no de `contracts.Logger`.
 :::
 
 ## Logging automático de requests

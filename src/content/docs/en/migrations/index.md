@@ -14,6 +14,7 @@ behaviour and need no migration.
 
 | Release | Impact | Guide |
 |---|---|---|
+| `ss-keel-core` v0.13.0 · jwt v1.9.0 · devpanel v1.13.0 · otel v1.4.0 · gorm v1.8.1 · redis v1.4.1 · CLI v1.26.0 | **Security**: grouped modules get their prefix and guards; error bodies; CORS; JWT issuer; DevPanel in production | [Core v0.13 and addons](/en/migrations/ss-keel-core-0-13/) |
 | `ss-keel-otel` v1.3.0 | Telemetry: attribute keys, span names and status, new metrics | [OpenTelemetry v1.3](/en/migrations/ss-keel-otel-1-3/) |
 | `ss-keel-gorm` v1.7.2 · v1.8.0 | SQLite driver without cgo; a span per query | [GORM v1.7.2 / v1.8](/en/migrations/ss-keel-gorm-1-8/) |
 | `ss-keel-mongo` v1.8.0 · `ss-keel-redis` v1.4.0 | A span per command | [Mongo v1.8 / Redis v1.4](/en/migrations/ss-keel-mongo-redis-tracing/) |

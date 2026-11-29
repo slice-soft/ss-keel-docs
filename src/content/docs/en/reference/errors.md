@@ -19,7 +19,7 @@ type KError struct {
 `KError` implements the `error` interface:
 
 ```go
-func (e *KError) Error() string  // returns e.Message
+func (e *KError) Error() string  // e.Message, plus ": " + cause when set
 func (e *KError) Unwrap() error  // returns e.Cause
 ```
 
@@ -29,13 +29,15 @@ When a handler returns `*KError`, the framework serializes it as JSON:
 
 ```json
 {
+  "status_code": 404,
   "code": "NOT_FOUND",
-  "message": "user not found",
-  "statusCode": 404
+  "message": "user not found"
 }
 ```
 
 The `Cause` field is **never** included in the response: it is only logged internally.
+
+A handler that returns a plain `error` (not a `KError` or `*fiber.Error`) gets `500` with `"message": "Internal Server Error"`; the error text, which can hold SQL or file paths, goes only to the log. 5xx responses are logged at `ERROR` level with their cause, and the process keeps running.
 
 ## Built-in constructors
 
@@ -102,7 +104,7 @@ func Internal(msg string, cause error) *KError
 
 ```go
 return core.Internal("user save failed", err)
-// → 500 { "code": "INTERNAL", "message": "user save failed" }
+// → 500 { "code": "INTERNAL_ERROR", "message": "user save failed" }
 // The original error is logged internally.
 ```
 
@@ -115,7 +117,7 @@ return core.Internal("user save failed", err)
 | `Forbidden(msg)` | 403 | `FORBIDDEN` |
 | `Conflict(msg)` | 409 | `CONFLICT` |
 | `BadRequest(msg)` | 400 | `BAD_REQUEST` |
-| `Internal(msg, cause)` | 500 | `INTERNAL` |
+| `Internal(msg, cause)` | 500 | `INTERNAL_ERROR` |
 
 ## Propagation
 
@@ -133,11 +135,22 @@ if err != nil {
 
 ```json
 {
+  "status_code": 422,
+  "code": "VALIDATION_ERROR",
+  "message": "validation error",
   "errors": [
     { "field": "email", "message": "must be a valid email" },
-    { "field": "name",  "message": "this field is required" }
+    { "field": "address.city", "message": "this field is required" }
   ]
 }
 ```
+
+`field` is the JSON name the client sent, with the path for nested structs
+(`address.city`). A body that is not valid JSON gets `400` with
+`"code": "BAD_REQUEST", "message": "invalid request body"`. Both errors are
+`*httpx.RequestError` values, so a handler can inspect them with `errors.As`.
+
+Since ss-keel-core v0.13.0. Earlier versions lost this body: the client received
+`{"status_code":422,"message":"Unprocessable Entity"}` and Go field names.
 
 See [Validation](/en/reference/validation) for more detail.

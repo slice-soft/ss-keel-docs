@@ -50,9 +50,9 @@ The framework's error handler detects `*KError` using `errors.As` and responds:
 
 ```json
 {
+  "status_code": 404,
   "code": "NOT_FOUND",
-  "message": "user not found",
-  "statusCode": 404
+  "message": "user not found"
 }
 ```
 
@@ -62,12 +62,23 @@ The framework's error handler detects `*KError` using `errors.As` and responds:
 
 ```json
 {
+  "status_code": 422,
+  "code": "VALIDATION_ERROR",
+  "message": "validation error",
   "errors": [
     { "field": "email", "message": "must be a valid email" },
-    { "field": "name",  "message": "this field is required" }
+    { "field": "address.city", "message": "this field is required" }
   ]
 }
 ```
+
+`field` is the JSON name the client sent, with the path for nested structs
+(`address.city`). A body that is not valid JSON gets `400` with
+`"code": "BAD_REQUEST", "message": "invalid request body"`. Both errors are
+`*httpx.RequestError` values, so a handler can inspect them with `errors.As`.
+
+Since ss-keel-core v0.13.0. Earlier versions lost this body: the client received
+`{"status_code":422,"message":"Unprocessable Entity"}` and Go field names.
 
 You don't need to handle this manually: just return the error from `ParseBody`.
 
@@ -131,4 +142,4 @@ func (c *UserController) getByID(ctx *httpx.Ctx) error {
 | `Forbidden(msg)` | 403 | `FORBIDDEN` |
 | `Conflict(msg)` | 409 | `CONFLICT` |
 | `BadRequest(msg)` | 400 | `BAD_REQUEST` |
-| `Internal(msg, cause)` | 500 | `INTERNAL` |
+| `Internal(msg, cause)` | 500 | `INTERNAL_ERROR` |

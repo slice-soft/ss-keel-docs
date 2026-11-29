@@ -41,10 +41,14 @@ errors := validation.Validate(&dto)
 
 ```go
 type FieldError struct {
-    Field   string `json:"field"`
+    Field   string `json:"field"`   // JSON name, with the path when nested: "address.city"
     Message string `json:"message"`
 }
 ```
+
+`Field` uses the struct's `json` tag (the Go field name when there is none), so
+the client sees the names it sent. Since ss-keel-core v0.13.0; earlier versions
+reported Go names (`Email`).
 
 ## Supported tags and messages
 
@@ -52,14 +56,42 @@ type FieldError struct {
 |---|---|
 | `required` | `this field is required` |
 | `email` | `must be a valid email` |
-| `min=N` | `minimum N characters` |
-| `max=N` | `maximum N characters` |
-| `uuid` | `must be a valid UUID` |
-| `uuid4` | `must be a valid UUID` |
+| `min=N` / `gte=N` | strings: `minimum N characters` · numbers: `must be at least N` · slices/maps: `minimum N items` |
+| `max=N` / `lte=N` | strings: `maximum N characters` · numbers: `must be at most N` · slices/maps: `maximum N items` |
+| `oneof=A B` | `must be one of: A, B` |
+| `uuid` / `uuid4` | `must be a valid UUID` |
 | `numeric` | `must be a numeric value` |
 | `url` | `must be a valid URL` |
 
-For unrecognized tags, the raw validator message is used as a fallback.
+Any other tag answers `validation failed: <tag>`.
+
+## Custom rules
+
+Register a tag once at startup, before the first request:
+
+```go
+import (
+    "regexp"
+
+    "github.com/go-playground/validator/v10"
+    "github.com/slice-soft/ss-keel-core/validation"
+)
+
+var slug = regexp.MustCompile(`^[a-z0-9-]+$`)
+
+func main() {
+    err := validation.RegisterValidation("slug", func(fl validator.FieldLevel) bool {
+        return slug.MatchString(fl.Field().String())
+    }, "only lowercase letters, digits and -")
+    // ...
+}
+
+type CreateTenantDTO struct {
+    Slug string `json:"slug" validate:"required,slug"`
+}
+```
+
+The message may contain one `%s`, replaced by the tag parameter.
 
 ## Integration with ParseBody
 
@@ -81,6 +113,9 @@ func (c *UserController) create(ctx *httpx.Ctx) error {
 
 ```json
 {
+  "status_code": 422,
+  "code": "VALIDATION_ERROR",
+  "message": "validation error",
   "errors": [
     { "field": "email", "message": "must be a valid email" },
     { "field": "name",  "message": "this field is required" }

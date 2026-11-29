@@ -165,6 +165,7 @@ export default defineConfig({
                     translations: { es: 'Migraciones' },
                     items: [
                         { label: 'Overview',            translations: { es: 'Resumen' },                 slug: 'migrations' },
+                        { label: 'ss-keel-core v0.13',  translations: { es: 'ss-keel-core v0.13' },      slug: 'migrations/ss-keel-core-0-13' },
                         { label: 'ss-keel-otel v1.3',   translations: { es: 'ss-keel-otel v1.3' },       slug: 'migrations/ss-keel-otel-1-3' },
                         { label: 'ss-keel-gorm v1.8',   translations: { es: 'ss-keel-gorm v1.8' },       slug: 'migrations/ss-keel-gorm-1-8' },
                         { label: 'ss-keel-mongo / redis', translations: { es: 'ss-keel-mongo / redis' }, slug: 'migrations/ss-keel-mongo-redis-tracing' },

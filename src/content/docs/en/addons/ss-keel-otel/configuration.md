@@ -10,7 +10,7 @@ description: Generated config keys, defaults, and backend connection recipes for
 | application.properties | env var | Default | Purpose |
 |---|---|---|---|
 | `otel.enabled` | `OTEL_ENABLED` | `false` | Master on/off switch |
-| `otel.service-name` | `OTEL_SERVICE_NAME` | `my-app` | Logical service name |
+| `otel.service-name` | `OTEL_SERVICE_NAME` | `app.name` | Logical service name (empty uses `app.name`) |
 | `otel.service-version` | `OTEL_SERVICE_VERSION` | `0.0.0` | Version resource attribute |
 | `otel.environment` | `OTEL_ENVIRONMENT` | `development` | Deployment environment |
 | `otel.exporter-otlp-endpoint` | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | Collector endpoint |

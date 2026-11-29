@@ -21,13 +21,15 @@ keel g [type] [name]
 
 - `go.mod`
 - `cmd/main.go`
-- `internal/` folder
 
-If not met, it returns:
+`internal/` is not required: the generators create it on demand (a project made
+with `keel new --without-starter-module` has none). If a file is missing, it returns:
 
 ```text
-keel generate must be executed inside a Keel project
+keel generate must be executed inside a Keel project (missing cmd/main.go)
 ```
+
+`keel generate --help` lists every type with its aliases.
 
 ## `name` format
 
