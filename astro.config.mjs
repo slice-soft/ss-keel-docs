@@ -158,6 +158,9 @@ export default defineConfig({
                                 { label: 'Examples',      translations: { es: 'Ejemplos' },       slug: 'addons/ss-keel-otel/examples' },
                             ]},
                         ]},
+                        { label: 'Jobs',           translations: { es: 'Tareas' },         items: [
+                            { label: 'ss-keel-cron', slug: 'addons/ss-keel-cron' },
+                        ]},
                     ],
                 },
                 {
