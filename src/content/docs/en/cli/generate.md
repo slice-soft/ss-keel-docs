@@ -239,6 +239,8 @@ keel g checker redis
 keel g hook shutdown
 ```
 
+With [`ss-keel-cron`](/en/addons/ss-keel-cron/) installed, `keel g scheduler` registers the jobs with `cronScheduler` (CLI v1.28.0+). Without it, the generated `InMemoryScheduler` records jobs but never runs them.
+
 ## Common errors
 
 - `unsupported generator type: ...`
