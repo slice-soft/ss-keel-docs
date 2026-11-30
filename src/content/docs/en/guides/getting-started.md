@@ -10,7 +10,7 @@ description: Create your first API with Keel CLI and ss-keel-core.
 
 ## Requirements
 
-- Go `1.25+`
+- Go `1.26+`
 - Git
 - (Optional) Air for hot reload
 
