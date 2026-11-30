@@ -104,6 +104,15 @@ su proxy mientras el proceso parecía sano.
 
 Ver [Configuración → Timeouts del servidor y proxies inversos](/es/guides/configuration/#timeouts-del-servidor-y-proxies-inversos).
 
+## v0.15.0 — los valores del contexto son copias
+
+El modo zero-copy de Fiber queda desactivado (`fiber.Config.Immutable`). Antes,
+un valor conservado después del handler cambiaba solo: las trazas mostraban
+`client.address` como `203.0.113.` y el log de peticiones del DevPanel rutas
+mezcladas. No hay que hacer nada, salvo que hayas medido las asignaciones y las
+quieras de vuelta: `server.zero-copy=true`. ss-keel-otel v1.4.1 y
+ss-keel-devpanel v1.13.1 copian lo que guardan, así que funcionan bien en ambos modos.
+
 ## Dependencias
 
 `ss-keel-core` exige `gofiber/fiber/v2` v2.52.12 (antes v2.52.0), por encima del

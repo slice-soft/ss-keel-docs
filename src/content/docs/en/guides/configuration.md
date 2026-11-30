@@ -257,6 +257,13 @@ server.proxy-header=${SERVER_PROXY_HEADER:X-Forwarded-For}
 server.trusted-proxies=${SERVER_TRUSTED_PROXIES:private}
 ```
 
+Values from the context (`Path`, `Params`, `Get`, `Query`, `IP`, `Body`) are
+copies you can keep after the handler returns. `server.zero-copy=true` makes
+Fiber return views into its request buffers instead — fewer allocations, but a
+value kept past the handler (a goroutine, a cache, a trace exporter) then reads
+another request's bytes. Enable it only if every consumer copies what it keeps
+(`strings.Clone`).
+
 Durations use Go syntax (`30s`, `2m`, `1h30m`); a negative value disables a timeout.
 
 Without `server.proxy-header`, `c.IP()` — and with it the request log, audit
