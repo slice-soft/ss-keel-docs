@@ -141,7 +141,7 @@ entity.OnCreate() // asigna CreatedAt y UpdatedAt al timestamp Unix actual en mi
 entity.OnUpdate() // asigna solo UpdatedAt; CreatedAt queda sin cambios
 ```
 
-`MongoRepository` los llama automáticamente — `OnCreate()` en `Create`, `OnUpdate()` en `Update` y `Patch` (desde v1.9.1; antes, olvidar `OnCreate()` dejaba un `_id` ObjectID que un ID string no podía decodificar).
+`MongoRepository` los llama automáticamente — `OnCreate()` en `Create`, `OnUpdate()` en `Update` y `Patch` (desde v1.9.1; antes, olvidar `OnCreate()` guardaba un `_id` ObjectID, así que `FindByID`, `Update` y `Delete` con el ID string no encontraban nada, y `created_at` quedaba en 0).
 
 ## Wrapper de repositorio generado por el CLI
 
