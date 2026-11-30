@@ -11,7 +11,7 @@ El archivo generado `cmd/setup_oauth.go` habilita GitHub cuando se configuran am
 |---|---|---|
 | `oauth.github.client-id` | `OAUTH_GITHUB_CLIENT_ID` | Client ID de GitHub |
 | `oauth.github.client-secret` | `OAUTH_GITHUB_CLIENT_SECRET` | Client secret de GitHub |
-| `oauth.redirect-base-url` | `OAUTH_REDIRECT_BASE_URL` | URL base para construir callbacks |
+| `oauth.redirect-base-url` | `OAUTH_REDIRECT_BASE_URL` | Esquema y host de las URLs de callback; vacío usa el host de cada petición (un subdominio por tenant) |
 | `oauth.route-prefix` | `OAUTH_ROUTE_PREFIX` | Prefijo de rutas del controller generado |
 | `oauth.redirect-on-success` | `OAUTH_REDIRECT_ON_SUCCESS` | URL opcional del frontend |
 | `oauth.redirect-token-param` | `OAUTH_REDIRECT_TOKEN_PARAM` | Nombre del parámetro del token en el fragmento de la redirección |

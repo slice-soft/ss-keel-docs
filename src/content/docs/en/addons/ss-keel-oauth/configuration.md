@@ -11,7 +11,7 @@ The generated `cmd/setup_oauth.go` enables GitHub when both credentials are set.
 |---|---|---|
 | `oauth.github.client-id` | `OAUTH_GITHUB_CLIENT_ID` | GitHub client ID |
 | `oauth.github.client-secret` | `OAUTH_GITHUB_CLIENT_SECRET` | GitHub client secret |
-| `oauth.redirect-base-url` | `OAUTH_REDIRECT_BASE_URL` | Base URL used to build callback URLs |
+| `oauth.redirect-base-url` | `OAUTH_REDIRECT_BASE_URL` | Scheme and host of the callback URLs; empty uses each request host (one subdomain per tenant) |
 | `oauth.route-prefix` | `OAUTH_ROUTE_PREFIX` | Route prefix for generated handlers |
 | `oauth.redirect-on-success` | `OAUTH_REDIRECT_ON_SUCCESS` | Optional frontend redirect URL |
 | `oauth.redirect-token-param` | `OAUTH_REDIRECT_TOKEN_PARAM` | Token parameter name in the redirect fragment |
