@@ -82,7 +82,7 @@ client, err := ssredis.New(ssredis.Config{
         ConnMaxIdleTime: 5 * time.Minute,
         ConnMaxLifetime: 30 * time.Minute,
     },
-    Logger: log, // opcional — registra "redis connected [url=...]"
+    Logger: log, // opcional — registra "redis connected [url=...]" con la contraseña enmascarada
 })
 ```
 
@@ -95,6 +95,17 @@ Valores por defecto:
 - `ConnMaxLifetime`: `30m`
 
 El campo `URL` usa el formato estándar de Redis: `redis://[:password@]host[:port][/db-number]`.
+El log de arranque enmascara la contraseña (`redis://:xxxxx@host:6379`).
+
+Desde v1.5.0 el pool también se configura en `application.properties`:
+
+```properties
+redis.pool.max-active-conns=20
+redis.pool.min-idle-conns=2
+redis.pool.max-idle-conns=10
+redis.pool.conn-max-idle-time=5m
+redis.pool.conn-max-lifetime=30m
+```
 
 ## Ejemplo oficial
 

@@ -287,17 +287,61 @@ After a successful OAuth callback the provider returns a normalized `UserInfo`:
 
 ```go
 type UserInfo struct {
-    Provider  oauth.ProviderName // "google", "github", "gitlab"
-    ID        string             // provider-specific user ID
-    Email     string             // verified primary email, or empty
-    Name      string             // display name
-    AvatarURL string             // profile picture URL, or empty
+    Provider      oauth.ProviderName // "google", "github", "gitlab"
+    ID            string             // provider-specific user ID
+    Email         string             // email address, or empty
+    EmailVerified bool               // the provider verified Email
+    Name          string             // display name
+    AvatarURL     string             // profile picture URL, or empty
 }
 ```
 
+`EmailVerified` comes from Google's `email_verified`, GitLab's `confirmed_at` and
+GitHub's `/user/emails`. **Never link an account by an unverified email**: anyone
+can type one into a provider profile. The default JWT carries it as the
+`email_verified` claim.
+
+## Map the login to your own user
+
+By default the callback signs a JWT with subject `<provider>:<id>`. To sign in
+your application's users instead, set `OnLogin`. It receives the provider
+profile and returns the subject and claims to sign, or an error that refuses the
+login (a `*core.KError` keeps its status):
+
+```go
+oauth.New(oauth.Config{
+    GitLab: &oauth.ProviderConfig{...},
+    Signer: jwtProvider,
+    OnLogin: func(c *httpx.Ctx, info oauth.UserInfo) (string, map[string]any, error) {
+        if !info.EmailVerified {
+            return "", nil, core.Forbidden("verify your email with the provider first")
+        }
+        user, err := users.FindByEmail(c.UserContext(), info.Email)
+        if err != nil {
+            return "", nil, core.Forbidden("no account for this email")
+        }
+        return user.ID, map[string]any{"role": user.Role}, nil
+    },
+})
+```
+
+## Flow security
+
+- **State (CSRF).** The login route sets a 10-minute `HttpOnly`, `SameSite=Lax`
+  cookie (`Secure` when the callback URL is HTTPS), scoped to the callback path.
+  The callback accepts only the state that cookie holds and clears it: a state
+  works once, and only in the browser that started the login.
+- **PKCE (S256).** The authorization code is bound to a verifier kept in that
+  cookie; a stolen code cannot be exchanged.
+- Provider calls use the request context and a 10s timeout (`HTTPTimeout`).
+- Token responses send `Cache-Control: no-store`.
+
+Since v1.12.0. Earlier versions generated a state but never checked it — see the
+[migration guide](/en/migrations/ss-keel-core-0-13/#ss-keel-oauth-v1120).
+
 ## Callback response
 
-The addon supports two delivery modes. Choose based on your architecture.
+The addon supports two delivery modes.
 
 ### Mode 1 — JSON (recommended for APIs and mobile)
 
@@ -307,55 +351,32 @@ The addon supports two delivery modes. Choose based on your architecture.
 { "token": "<signed-jwt>" }
 ```
 
-The client (SPA, mobile app, or another backend) calls `GET /auth/google/callback?code=...`
-and reads the token from the response body. The browser never sees the token in the URL.
-
-```go
-oauth.New(oauth.Config{
-    Google:  &oauth.ProviderConfig{...},
-    Signer:  jwtSigner,
-})
-```
-
 ### Mode 2 — Backend-to-frontend redirect (browser OAuth flow)
 
 Set `RedirectOnSuccess` to your frontend URL. After signing the JWT, the backend
-redirects the browser to that URL with the token as a query parameter.
+redirects the browser there with the token in the URL **fragment**, which
+browsers never send to a server — it stays out of access logs and `Referer`
+headers.
 
-When you use the generated `cmd/setup_oauth.go`, this maps directly to `OAUTH_REDIRECT_ON_SUCCESS` and `OAUTH_REDIRECT_TOKEN_PARAM`.
+When you use the generated `cmd/setup_oauth.go`, this maps to
+`OAUTH_REDIRECT_ON_SUCCESS` and `OAUTH_REDIRECT_TOKEN_PARAM`.
 
 ```
-Browser → GET /auth/google          (login)
-       → Google → GET /auth/google/callback?code=... (provider redirects back to backend)
-       → Backend signs JWT
-       → 302 → https://myapp.com/auth/done?token=<jwt>  (backend redirects to frontend)
-Frontend reads token from URL, stores it, removes it from history.
+Browser → GET /auth/google                              (login; sets the state cookie)
+       → Google → GET /auth/google/callback?code=…&state=…
+       → Backend checks state, exchanges code + PKCE verifier, signs JWT
+       → 302 → https://myapp.com/auth/done#token=<jwt>
 ```
 
-```go
-oauth.New(oauth.Config{
-    Google:             &oauth.ProviderConfig{...},
-    Signer:             jwtSigner,
-    RedirectOnSuccess:  "https://myapp.com/auth/done",
-    RedirectTokenParam: "token", // optional, "token" is the default
-})
+```js
+// https://myapp.com/auth/done
+const token = new URLSearchParams(location.hash.slice(1)).get("token");
+history.replaceState(null, "", location.pathname);
 ```
 
-Override the query parameter name to match your frontend's expectation:
-
-```go
-RedirectOnSuccess:  "https://myapp.com/auth/done",
-RedirectTokenParam: "access_token",
-// → https://myapp.com/auth/done?access_token=<signed-jwt>
-```
-
-:::caution[Security note]
-Tokens in query strings can appear in server access logs, browser history, and
-`Referer` headers. After reading the token the frontend should immediately remove
-it from the URL using `history.replaceState(null, '', window.location.pathname)`.
-Mode 1 (JSON) avoids this exposure entirely and is preferred when the client can
-call the callback endpoint directly.
-:::
+`RedirectTokenParam` renames the parameter (`#access_token=<jwt>`).
+`RedirectTokenInQuery: true` restores the query string (`?token=<jwt>`) for a
+client that cannot read the fragment.
 
 ## Routes
 
