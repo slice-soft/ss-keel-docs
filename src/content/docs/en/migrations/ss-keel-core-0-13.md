@@ -92,6 +92,19 @@ Outside production the App still moves to the next free port. With
 that assign `PORT`, listening on another port left the service unreachable
 behind its proxy while the process looked healthy.
 
+## v0.14.0 — server timeouts and trusted proxies
+
+- **Read timeout is now 30s** (was unlimited) and idle keep-alive connections
+  close after 120s. A request whose body takes longer to arrive — a large upload
+  on a slow link — is cut: raise `server.read-timeout` for it. Write timeout
+  stays off.
+- **Client IP behind a proxy.** Set `server.proxy-header` and
+  `server.trusted-proxies` (e.g. `X-Forwarded-For` and `private` on Railway).
+  Until you do, `c.IP()` keeps returning the proxy's address, as before.
+- Config fields of type `time.Duration` accept `30s`, `2m`.
+
+See [Configuration → Server timeouts and reverse proxies](/en/guides/configuration/#server-timeouts-and-reverse-proxies).
+
 ## Dependencies
 
 `ss-keel-core` requires `gofiber/fiber/v2` v2.52.12 (from v2.52.0), above the
