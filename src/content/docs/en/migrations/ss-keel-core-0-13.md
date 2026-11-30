@@ -13,6 +13,25 @@ go mod tidy
 keel doctor
 ```
 
+## Go 1.26 minimum (November 2026)
+
+Go 1.25 no longer receives security fixes: Go supports the two latest releases,
+1.26 and 1.27. ss-keel-core v0.16.0, ss-keel-jwt v1.10.0, ss-keel-oauth v1.15.0,
+ss-keel-redis v1.6.0, ss-keel-mongo v1.10.0, ss-keel-otel v1.5.0,
+ss-keel-devpanel v1.14.0, ss-keel-gorm v1.10.0 and keel v1.27.0 declare
+`go 1.26.0`, and `keel new` writes it.
+
+- **Upgrading any of them raises your project's `go` directive to 1.26.0.**
+  With the default `GOTOOLCHAIN=auto`, Go downloads 1.26 by itself; with
+  `GOTOOLCHAIN=local`, install Go 1.26+ first (CI images, Dockerfiles:
+  `golang:1.27`).
+- No API changes. The Keel repositories are tested on Go 1.26.0 and on the
+  latest release (1.27).
+- Go 1.27 itself changes some behaviour of the standard library (e.g.
+  `encoding/json` backed by v2, `go test` running the `stdversion` vet check);
+  read the [Go 1.27 release notes](https://go.dev/doc/go1.27) before moving
+  your build to it.
+
 ## Modules mounted on a group get its prefix and middlewares
 
 **This is a security fix.** `Group.Use(module)` used to register the module's

@@ -41,7 +41,7 @@ brew upgrade slice-soft/tap/keel
 
 ## Option 2: `go install`
 
-Requires Go `1.25+` and Git.
+Requires Go `1.26+` and Git.
 
 Install the latest version:
 
