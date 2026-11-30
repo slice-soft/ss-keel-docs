@@ -131,6 +131,32 @@ fix de CORS de CVE-2024-25124.
   `{"status_code": 401, "code": "UNAUTHORIZED", "message": "..."}` como todo
   error Keel. Actualiza los clientes que leían `error`.
 
+## ss-keel-oauth v1.12.0
+
+**Fix de seguridad.** El login generaba un `state` OAuth pero el callback nunca
+lo verificaba, así que aceptaba cualquier código de autorización: un atacante
+podía dejar a la víctima logueada con la cuenta del atacante (login CSRF).
+
+- El callback ahora exige la cookie `keel_oauth_<proveedor>` que define la ruta
+  de login y el mismo `state`. El navegador la conserva en la redirección del
+  proveedor (`SameSite=Lax`). Inicia todo login desde la ruta de login — una URL
+  de callback abierta directamente responde `400`.
+- Siempre se usa PKCE (S256). Google, GitHub y GitLab lo soportan.
+- **El modo redirección pone el token en el fragmento**: `…/done#token=<jwt>` en
+  vez de `…/done?token=<jwt>`. Actualiza el frontend para leer `location.hash`, o
+  define `RedirectTokenInQuery: true` para mantener el query string.
+- Nuevos `UserInfo.EmailVerified` y claim `email_verified`; nuevo
+  `Config.OnLogin` para firmar tus propios usuarios; `ProviderConfig.BaseURL`
+  para GitLab propio.
+- `keel add oauth` ahora cablea Google y GitLab desde la configuración. En un
+  `cmd/setup_oauth.go` existente, agrégalos a mano si los quieres.
+
+## ss-keel-redis v1.5.0
+
+- El log de arranque no enmascaraba nada: `redis connected [url=redis://:password@…]`.
+  Rota la contraseña de Redis si esos logs llegaron a algún lugar que otros leen.
+- Configuración del pool con propiedades `redis.pool.*`. Requiere ss-keel-core v0.14+.
+
 ## ss-keel-devpanel v1.13.0
 
 Con `app.env=production` y `panel.secret` vacío, el panel se apaga solo al

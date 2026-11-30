@@ -132,6 +132,31 @@ CORS fix of CVE-2024-25124.
   `{"status_code": 401, "code": "UNAUTHORIZED", "message": "..."}` like every
   Keel error. Update clients that read `error`.
 
+## ss-keel-oauth v1.12.0
+
+**Security fix.** The login generated an OAuth `state` but the callback never
+checked it, so any authorization code was accepted: an attacker could sign a
+victim into the attacker's account (login CSRF).
+
+- The callback now requires the `keel_oauth_<provider>` cookie set by the login
+  route and the same `state`. Browsers keep it on the provider's redirect
+  (`SameSite=Lax`). Start every login from the login route — a callback URL
+  opened directly answers `400`.
+- PKCE (S256) is always used. Google, GitHub and GitLab support it.
+- **Redirect mode puts the token in the fragment**: `…/done#token=<jwt>` instead
+  of `…/done?token=<jwt>`. Update the frontend to read `location.hash`, or set
+  `RedirectTokenInQuery: true` to keep the query string.
+- New `UserInfo.EmailVerified` and `email_verified` claim; new `Config.OnLogin`
+  to sign your own users; `ProviderConfig.BaseURL` for self-managed GitLab.
+- `keel add oauth` now wires Google and GitLab from configuration. In an
+  existing `cmd/setup_oauth.go`, add them by hand if you want them.
+
+## ss-keel-redis v1.5.0
+
+- The startup log masked nothing: `redis connected [url=redis://:password@…]`.
+  Rotate the Redis password if those logs were shipped somewhere others read.
+- Pool settings from `redis.pool.*` properties. Requires ss-keel-core v0.14+.
+
 ## ss-keel-devpanel v1.13.0
 
 With `app.env=production` and an empty `panel.secret`, the panel turns itself

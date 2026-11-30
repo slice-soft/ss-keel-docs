@@ -286,75 +286,96 @@ Tras un callback exitoso el proveedor devuelve un `UserInfo` normalizado:
 
 ```go
 type UserInfo struct {
-    Provider  oauth.ProviderName // "google", "github", "gitlab"
-    ID        string             // ID único del usuario en el proveedor
-    Email     string             // email primario verificado, o vacío
-    Name      string             // nombre de visualización
-    AvatarURL string             // URL de la foto de perfil, o vacío
+    Provider      oauth.ProviderName // "google", "github", "gitlab"
+    ID            string             // ID del usuario en el proveedor
+    Email         string             // email, o vacío
+    EmailVerified bool               // el proveedor verificó Email
+    Name          string             // nombre visible
+    AvatarURL     string             // URL del avatar, o vacío
 }
 ```
 
+`EmailVerified` sale de `email_verified` de Google, `confirmed_at` de GitLab y
+`/user/emails` de GitHub. **Nunca vincules una cuenta por un email sin
+verificar**: cualquiera puede escribir uno en su perfil del proveedor. El JWT por
+defecto lo lleva en el claim `email_verified`.
+
+## Mapear el login a tu propio usuario
+
+Por defecto el callback firma un JWT con subject `<proveedor>:<id>`. Para iniciar
+sesión con los usuarios de tu aplicación, define `OnLogin`. Recibe el perfil del
+proveedor y devuelve el subject y los claims a firmar, o un error que rechaza el
+login (un `*core.KError` conserva su status):
+
+```go
+oauth.New(oauth.Config{
+    GitLab: &oauth.ProviderConfig{...},
+    Signer: jwtProvider,
+    OnLogin: func(c *httpx.Ctx, info oauth.UserInfo) (string, map[string]any, error) {
+        if !info.EmailVerified {
+            return "", nil, core.Forbidden("verifica tu email con el proveedor primero")
+        }
+        user, err := users.FindByEmail(c.UserContext(), info.Email)
+        if err != nil {
+            return "", nil, core.Forbidden("no hay cuenta con este email")
+        }
+        return user.ID, map[string]any{"role": user.Role}, nil
+    },
+})
+```
+
+## Seguridad del flujo
+
+- **State (CSRF).** La ruta de login define una cookie de 10 minutos `HttpOnly`,
+  `SameSite=Lax` (`Secure` si la URL del callback es HTTPS), limitada a la ruta
+  del callback. El callback solo acepta el state de esa cookie y la borra: un
+  state sirve una vez, y solo en el navegador que inició el login.
+- **PKCE (S256).** El código de autorización queda atado a un verifier guardado
+  en esa cookie; un código robado no se puede canjear.
+- Las llamadas al proveedor usan el contexto de la petición y un timeout de 10s (`HTTPTimeout`).
+- Las respuestas con token envían `Cache-Control: no-store`.
+
+Desde v1.12.0. Las versiones anteriores generaban un state pero nunca lo
+verificaban — ver la [guía de migración](/es/migrations/ss-keel-core-0-13/#ss-keel-oauth-v1120).
+
 ## Respuesta del callback
 
-El addon soporta dos modos de entrega. Elige según tu arquitectura.
+El addon admite dos modos de entrega.
 
-### Modo 1 — JSON (recomendado para APIs y móvil)
+### Modo 1 — JSON (recomendado para APIs y móviles)
 
-`RedirectOnSuccess` está vacío (por defecto). El callback handler devuelve:
+`RedirectOnSuccess` vacío (por defecto). El callback devuelve:
 
 ```json
 { "token": "<jwt-firmado>" }
 ```
 
-El cliente (SPA, app móvil u otro backend) llama a `GET /auth/google/callback?code=...`
-y lee el token del cuerpo de la respuesta. El navegador nunca ve el token en la URL.
+### Modo 2 — Redirección del backend al frontend (flujo en navegador)
 
-```go
-oauth.New(oauth.Config{
-    Google:  &oauth.ProviderConfig{...},
-    Signer:  jwtSigner,
-})
-```
+Define `RedirectOnSuccess` con la URL de tu frontend. Tras firmar el JWT, el
+backend redirige el navegador allí con el token en el **fragmento** de la URL,
+que los navegadores nunca envían a un servidor: queda fuera de los logs de acceso
+y del header `Referer`.
 
-### Modo 2 — Redirect backend → frontend (flujo OAuth en navegador)
-
-Configura `RedirectOnSuccess` con la URL de tu frontend. Tras firmar el JWT, el backend
-redirige el navegador a esa URL con el token como query parameter.
-
-Si usas el `cmd/setup_oauth.go` generado, esto se controla directamente con `OAUTH_REDIRECT_ON_SUCCESS` y `OAUTH_REDIRECT_TOKEN_PARAM`.
+Con el `cmd/setup_oauth.go` generado esto corresponde a
+`OAUTH_REDIRECT_ON_SUCCESS` y `OAUTH_REDIRECT_TOKEN_PARAM`.
 
 ```
-Navegador → GET /auth/google           (login)
-          → Google → GET /auth/google/callback?code=...  (proveedor redirige al backend)
-          → Backend firma el JWT
-          → 302 → https://miapp.com/auth/done?token=<jwt>  (backend redirige al frontend)
-Frontend lee el token de la URL, lo almacena y lo elimina del historial.
+Navegador → GET /auth/google                              (login; define la cookie de state)
+          → Google → GET /auth/google/callback?code=…&state=…
+          → Backend verifica el state, canjea code + verifier PKCE, firma el JWT
+          → 302 → https://myapp.com/auth/done#token=<jwt>
 ```
 
-```go
-oauth.New(oauth.Config{
-    Google:             &oauth.ProviderConfig{...},
-    Signer:             jwtSigner,
-    RedirectOnSuccess:  "https://miapp.com/auth/done",
-    RedirectTokenParam: "token", // opcional, "token" es el valor por defecto
-})
+```js
+// https://myapp.com/auth/done
+const token = new URLSearchParams(location.hash.slice(1)).get("token");
+history.replaceState(null, "", location.pathname);
 ```
 
-Cambia el nombre del query parameter para que coincida con lo que espera tu frontend:
-
-```go
-RedirectOnSuccess:  "https://miapp.com/auth/done",
-RedirectTokenParam: "access_token",
-// → https://miapp.com/auth/done?access_token=<jwt-firmado>
-```
-
-:::caution[Nota de seguridad]
-Los tokens en query strings pueden aparecer en logs de acceso del servidor, historial
-del navegador y cabeceras `Referer`. Tras leer el token, el frontend debe eliminarlo
-de la URL con `history.replaceState(null, '', window.location.pathname)`.
-El Modo 1 (JSON) evita completamente esta exposición y es preferible cuando el cliente
-puede llamar al endpoint de callback directamente.
-:::
+`RedirectTokenParam` cambia el nombre del parámetro (`#access_token=<jwt>`).
+`RedirectTokenInQuery: true` vuelve al query string (`?token=<jwt>`) para un
+cliente que no puede leer el fragmento.
 
 ## Rutas
 

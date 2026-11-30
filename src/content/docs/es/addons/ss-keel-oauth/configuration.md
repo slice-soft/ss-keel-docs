@@ -14,7 +14,10 @@ El archivo generado `cmd/setup_oauth.go` habilita GitHub cuando se configuran am
 | `oauth.redirect-base-url` | `OAUTH_REDIRECT_BASE_URL` | URL base para construir callbacks |
 | `oauth.route-prefix` | `OAUTH_ROUTE_PREFIX` | Prefijo de rutas del controller generado |
 | `oauth.redirect-on-success` | `OAUTH_REDIRECT_ON_SUCCESS` | URL opcional del frontend |
-| `oauth.redirect-token-param` | `OAUTH_REDIRECT_TOKEN_PARAM` | Nombre del query param del token |
+| `oauth.redirect-token-param` | `OAUTH_REDIRECT_TOKEN_PARAM` | Nombre del parámetro del token en el fragmento de la redirección |
+| `oauth.google.client-id` / `oauth.google.client-secret` | `OAUTH_GOOGLE_CLIENT_ID` / `OAUTH_GOOGLE_CLIENT_SECRET` | Credenciales de Google; vacías desactivan Google |
+| `oauth.gitlab.client-id` / `oauth.gitlab.client-secret` | `OAUTH_GITLAB_CLIENT_ID` / `OAUTH_GITLAB_CLIENT_SECRET` | Credenciales de GitLab; vacías desactivan GitLab |
+| `oauth.gitlab.base-url` | `OAUTH_GITLAB_BASE_URL` | Instancia de GitLab (por defecto `https://gitlab.com`) |
 
 ## Modos de callback
 
