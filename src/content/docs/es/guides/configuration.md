@@ -227,6 +227,7 @@ type KConfig struct {
 
     Docs DocsConfig
     CORS CORSConfig
+    Server ServerConfig  // timeouts, proxy-header, trusted-proxies
 }
 
 type DocsConfig struct {
@@ -240,6 +241,34 @@ type DocsConfig struct {
     Tags        []DocsTag
 }
 ```
+
+## Timeouts del servidor y proxies inversos
+
+```properties
+# Lectura de la petición completa (headers + body). Corta clientes lentos. Por defecto 30s.
+server.read-timeout=${SERVER_READ_TIMEOUT:30s}
+# Conexiones keep-alive inactivas. Por defecto 120s.
+server.idle-timeout=${SERVER_IDLE_TIMEOUT:120s}
+# Escritura de la respuesta. Desactivado por defecto: cortaría streams SSE y descargas grandes.
+# server.write-timeout=60s
+
+# Detrás de un proxy inverso (Railway, Fly, Nginx, un balanceador):
+server.proxy-header=${SERVER_PROXY_HEADER:X-Forwarded-For}
+server.trusted-proxies=${SERVER_TRUSTED_PROXIES:private}
+```
+
+Las duraciones usan la sintaxis de Go (`30s`, `2m`, `1h30m`); un valor negativo desactiva el timeout.
+
+Sin `server.proxy-header`, `c.IP()` —y con él el log de peticiones, la
+auditoría, el DevPanel y `client.address` en las trazas— es la dirección del
+par, que detrás de un proxy es el propio proxy. Con él, la IP del cliente sale
+del header, pero solo si la petición llega desde uno de `server.trusted-proxies`
+(IPs, CIDRs o `private` = loopback, RFC 1918, `100.64.0.0/10`, IPv6 ULA); el
+header de cualquier otro se ignora. `X-Forwarded-For` se lee desde la derecha,
+saltando los proxies de confianza, porque el cliente puede anteponerle
+cualquier dirección. Definir el header sin proxies de confianza hace panic al arrancar.
+
+Desde ss-keel-core v0.14.0.
 
 ## CORS
 

@@ -91,6 +91,19 @@ Fuera de producción la App sigue pasando al siguiente puerto libre. Con
 que asignan `PORT`, escuchar en otro puerto dejaba el servicio inalcanzable tras
 su proxy mientras el proceso parecía sano.
 
+## v0.14.0 — timeouts del servidor y proxies de confianza
+
+- **El timeout de lectura ahora es 30s** (antes ilimitado) y las conexiones
+  keep-alive inactivas se cierran a los 120s. Una petición cuyo body tarda más en
+  llegar —una subida grande por un enlace lento— se corta: sube
+  `server.read-timeout` para ese caso. El timeout de escritura sigue desactivado.
+- **IP del cliente detrás de un proxy.** Define `server.proxy-header` y
+  `server.trusted-proxies` (p. ej. `X-Forwarded-For` y `private` en Railway).
+  Mientras no lo hagas, `c.IP()` sigue devolviendo la dirección del proxy, como antes.
+- Los campos de config de tipo `time.Duration` aceptan `30s`, `2m`.
+
+Ver [Configuración → Timeouts del servidor y proxies inversos](/es/guides/configuration/#timeouts-del-servidor-y-proxies-inversos).
+
 ## Dependencias
 
 `ss-keel-core` exige `gofiber/fiber/v2` v2.52.12 (antes v2.52.0), por encima del

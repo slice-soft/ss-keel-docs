@@ -227,6 +227,7 @@ type KConfig struct {
 
     Docs DocsConfig
     CORS CORSConfig
+    Server ServerConfig  // timeouts, proxy-header, trusted-proxies
 }
 
 type DocsConfig struct {
@@ -240,6 +241,34 @@ type DocsConfig struct {
     Tags        []DocsTag
 }
 ```
+
+## Server timeouts and reverse proxies
+
+```properties
+# Reading a whole request (headers + body). Cuts slow clients. Default 30s.
+server.read-timeout=${SERVER_READ_TIMEOUT:30s}
+# Idle keep-alive connections. Default 120s.
+server.idle-timeout=${SERVER_IDLE_TIMEOUT:120s}
+# Writing a response. Off by default: it would cut SSE streams and large downloads.
+# server.write-timeout=60s
+
+# Behind a reverse proxy (Railway, Fly, Nginx, a load balancer):
+server.proxy-header=${SERVER_PROXY_HEADER:X-Forwarded-For}
+server.trusted-proxies=${SERVER_TRUSTED_PROXIES:private}
+```
+
+Durations use Go syntax (`30s`, `2m`, `1h30m`); a negative value disables a timeout.
+
+Without `server.proxy-header`, `c.IP()` — and with it the request log, audit
+rows, DevPanel and `client.address` in traces — is the address of the peer,
+which behind a proxy is the proxy itself. With it, the client IP comes from the
+header, but only when the request arrives from one of `server.trusted-proxies`
+(IPs, CIDRs, or `private` = loopback, RFC 1918, `100.64.0.0/10`, IPv6 ULA); a
+header from anyone else is ignored. `X-Forwarded-For` is read from the right,
+skipping trusted proxies, because a client can prepend any address to it.
+Setting the header without trusted proxies panics at startup.
+
+Since ss-keel-core v0.14.0.
 
 ## CORS
 
