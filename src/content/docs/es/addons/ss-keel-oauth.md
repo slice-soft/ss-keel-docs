@@ -64,11 +64,14 @@ type oauthSetupConfig struct {
 	GitHubClientID     string `keel:"oauth.github.client-id"`
 	GitHubClientSecret string `keel:"oauth.github.client-secret"`
 
-	// To add Google or GitLab: add credentials here and extend oauth.Config below.
-	// GoogleClientID     string `keel:"oauth.google.client-id"`
-	// GoogleClientSecret string `keel:"oauth.google.client-secret"`
-	// GitLabClientID     string `keel:"oauth.gitlab.client-id"`
-	// GitLabClientSecret string `keel:"oauth.gitlab.client-secret"`
+	// Google — console.cloud.google.com/apis/credentials
+	GoogleClientID     string `keel:"oauth.google.client-id"`
+	GoogleClientSecret string `keel:"oauth.google.client-secret"`
+
+	// GitLab — gitlab.com/-/user_settings/applications (or your instance)
+	GitLabClientID     string `keel:"oauth.gitlab.client-id"`
+	GitLabClientSecret string `keel:"oauth.gitlab.client-secret"`
+	GitLabBaseURL      string `keel:"oauth.gitlab.base-url"`
 
 	RedirectBaseURL    string `keel:"oauth.redirect-base-url,required"`
 	RoutePrefix        string `keel:"oauth.route-prefix,required"`
@@ -90,9 +93,17 @@ func setupOAuth(app *core.App, jwtProvider *jwt.JWT, log contracts.Logger) *oaut
 			redirectBase, routePrefix, string(oauth.ProviderGitHub),
 			oauthConfig.GitHubClientID, oauthConfig.GitHubClientSecret,
 		),
-		// Uncomment and supply credentials to enable additional providers:
-		// Google: buildOAuthProviderCfg(redirectBase, routePrefix, "google", googleID, googleSecret),
-		// GitLab: buildOAuthProviderCfg(redirectBase, routePrefix, "gitlab", gitlabID, gitlabSecret),
+		Google: buildOAuthProviderCfg(
+			redirectBase, routePrefix, string(oauth.ProviderGoogle),
+			oauthConfig.GoogleClientID, oauthConfig.GoogleClientSecret,
+		),
+		GitLab: withBaseURL(buildOAuthProviderCfg(
+			redirectBase, routePrefix, string(oauth.ProviderGitLab),
+			oauthConfig.GitLabClientID, oauthConfig.GitLabClientSecret,
+		), oauthConfig.GitLabBaseURL),
+		// OnLogin maps the provider identity to your own user, or refuses it.
+		// Link accounts only by a verified email (info.EmailVerified).
+		// OnLogin: func(c *httpx.Ctx, info oauth.UserInfo) (string, map[string]any, error) { ... },
 		Signer:             jwtProvider,
 		Logger:             log,
 		RedirectOnSuccess:  strings.TrimSpace(oauthConfig.RedirectOnSuccess),
@@ -113,6 +124,13 @@ func buildOAuthProviderCfg(redirectBase, routePrefix, provider, clientID, client
 		ClientSecret: clientSecret,
 		RedirectURL:  redirectBase + routePrefix + "/" + provider + "/callback",
 	}
+}
+
+func withBaseURL(pc *oauth.ProviderConfig, baseURL string) *oauth.ProviderConfig {
+	if pc != nil {
+		pc.BaseURL = strings.TrimSpace(baseURL)
+	}
+	return pc
 }
 
 func normalizeOAuthRoutePrefix(raw string) string {
