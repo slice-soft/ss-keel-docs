@@ -148,12 +148,11 @@ func normalizeOAuthRoutePrefix(raw string) string {
 	return trimmed
 }
 
+// normalizeOAuthRedirectBase returns the scheme and host of the callback URLs.
+// Empty keeps them relative: each login uses the host it arrived on, which
+// serves one subdomain per tenant with a single configuration.
 func normalizeOAuthRedirectBase(raw string) string {
-	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		trimmed = "http://127.0.0.1:7331"
-	}
-	return strings.TrimRight(trimmed, "/")
+	return strings.TrimRight(strings.TrimSpace(raw), "/")
 }
 
 func normalizeOAuthRedirectTokenParam(raw string) string {
@@ -342,6 +341,17 @@ oauth.New(oauth.Config{
     },
 })
 ```
+
+## One subdomain per tenant
+
+A `RedirectURL` that is a path (`/auth/gitlab/callback`) is resolved against
+each request's scheme and host, so one configuration serves
+`cabildo-a.example.com`, `cabildo-b.example.com`… and the callback returns to the
+host the login started on (your `OnLogin` can read the tenant from it). In the
+generated setup, leave `OAUTH_REDIRECT_BASE_URL` empty. Register every callback
+URL with the provider, and behind a proxy set
+[`server.trusted-proxies`](/en/guides/configuration/#server-timeouts-and-reverse-proxies)
+so the scheme comes from `X-Forwarded-Proto`. Since v1.13.0.
 
 ## Flow security
 

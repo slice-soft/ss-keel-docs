@@ -148,12 +148,11 @@ func normalizeOAuthRoutePrefix(raw string) string {
 	return trimmed
 }
 
+// normalizeOAuthRedirectBase returns the scheme and host of the callback URLs.
+// Empty keeps them relative: each login uses the host it arrived on, which
+// serves one subdomain per tenant with a single configuration.
 func normalizeOAuthRedirectBase(raw string) string {
-	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		trimmed = "http://127.0.0.1:7331"
-	}
-	return strings.TrimRight(trimmed, "/")
+	return strings.TrimRight(strings.TrimSpace(raw), "/")
 }
 
 func normalizeOAuthRedirectTokenParam(raw string) string {
@@ -341,6 +340,17 @@ oauth.New(oauth.Config{
     },
 })
 ```
+
+## Un subdominio por tenant
+
+Una `RedirectURL` que es una ruta (`/auth/gitlab/callback`) se resuelve con el
+esquema y host de cada petición, así que una sola configuración sirve
+`cabildo-a.example.com`, `cabildo-b.example.com`… y el callback vuelve al host
+donde empezó el login (tu `OnLogin` puede leer el tenant de ahí). En el setup
+generado, deja `OAUTH_REDIRECT_BASE_URL` vacío. Registra cada URL de callback en
+el proveedor y, detrás de un proxy, define
+[`server.trusted-proxies`](/es/guides/configuration/#timeouts-del-servidor-y-proxies-inversos)
+para que el esquema salga de `X-Forwarded-Proto`. Desde v1.13.0.
 
 ## Seguridad del flujo
 
