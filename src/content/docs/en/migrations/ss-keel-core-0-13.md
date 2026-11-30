@@ -142,6 +142,15 @@ CORS fix of CVE-2024-25124.
   `page`/`limit` (1, 20, max 100).
 - Empty pages return `"data": []` instead of `null`.
 
+## ss-keel-oauth v1.14
+
+- The token exchange and profile requests appear as client spans under the
+  callback (method, host and path only — no codes or tokens; no trace headers
+  are sent to the provider).
+- v1.14.2: profile requests ignored `HTTPTimeout` (they used a background
+  context), so a hanging provider held the callback indefinitely. Upgrade from
+  v1.12–v1.14.1. v1.14.0 also required Go 1.26 by mistake; v1.14.1 restored 1.25.
+
 ## ss-keel-oauth v1.12.0
 
 **Security fix.** The login generated an OAuth `state` but the callback never
