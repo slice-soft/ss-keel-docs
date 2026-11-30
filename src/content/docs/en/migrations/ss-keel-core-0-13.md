@@ -132,6 +132,16 @@ CORS fix of CVE-2024-25124.
   `{"status_code": 401, "code": "UNAUTHORIZED", "message": "..."}` like every
   Keel error. Update clients that read `error`.
 
+## ss-keel-gorm v1.9.0 · ss-keel-mongo v1.9.0
+
+- `FindPage` pages a filtered query with its total (gorm: scopes; mongo: a
+  filter). `FindAll` lists the whole table or collection: in a multi-tenant
+  app, use `FindPage`.
+- gorm `FindAll` paginated without `ORDER BY`, so PostgreSQL could repeat or
+  skip rows between pages; it now orders by primary key and normalizes
+  `page`/`limit` (1, 20, max 100).
+- Empty pages return `"data": []` instead of `null`.
+
 ## ss-keel-oauth v1.12.0
 
 **Security fix.** The login generated an OAuth `state` but the callback never

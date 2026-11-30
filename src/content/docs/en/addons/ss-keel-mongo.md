@@ -225,7 +225,8 @@ repo.Delete(ctx, id)
 Behavior from the real implementation:
 
 - `FindByID` returns `nil, nil` when no document exists
-- `FindAll` paginates the collection and returns `httpx.Page[T]`
+- `FindAll` paginates the whole collection and returns `httpx.Page[T]`
+- `FindPage(ctx, filter, q, opts...)` paginates the documents matching a filter, with their total — use it for shared collections, e.g. `bson.M{"tenant_id": tenantID}` (since v1.9.0)
 - `Update` applies `$set` to all non-ID fields — replaces the full document (HTTP PUT semantics)
 - `Patch` applies `$set` only to the fields explicitly provided in the patch document (HTTP PATCH semantics)
 - `Delete` removes one document by repository ID

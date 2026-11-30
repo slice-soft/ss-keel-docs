@@ -14,6 +14,7 @@ behaviour and need no migration.
 
 | Release | Impact | Guide |
 |---|---|---|
+| `ss-keel-gorm` v1.9.0 · `ss-keel-mongo` v1.9.0 | `FindPage` (filtered paging); gorm pages are ordered | [gorm / mongo v1.9](/en/migrations/ss-keel-core-0-13/#ss-keel-gorm-v190--ss-keel-mongo-v190) |
 | `ss-keel-oauth` v1.12.0 · `ss-keel-redis` v1.5.0 | **Security**: OAuth state was never checked (login CSRF); token in the redirect fragment; Redis password in logs | [OAuth v1.12 / Redis v1.5](/en/migrations/ss-keel-core-0-13/#ss-keel-oauth-v1120) |
 | `ss-keel-core` v0.15.0 · otel v1.4.1 · devpanel v1.13.1 | Context values are copies (zero-copy opt-in); fixes corrupted `client.address` and request log | [Core v0.15](/en/migrations/ss-keel-core-0-13/#v0150--context-values-are-copies) |
 | `ss-keel-core` v0.14.0 | Read timeout 30s by default; client IP behind trusted proxies | [Core v0.13 / v0.14](/en/migrations/ss-keel-core-0-13/#v0140--server-timeouts-and-trusted-proxies) |

@@ -190,7 +190,17 @@ repo.Delete(ctx, id)
 Behavior from the real implementation:
 
 - `FindByID` returns `nil, nil` when the record does not exist
-- `FindAll` counts total rows and returns `httpx.Page[T]`
+- `FindAll` counts total rows and returns `httpx.Page[T]`, ordered by primary key
+- `FindPage(ctx, q, scopes...)` pages the rows the scopes select, with their total — use it for any shared table:
+
+```go
+repo.FindPage(ctx, q, func(db *gorm.DB) *gorm.DB {
+    return db.Where("tenant_id = ?", tenantID).Order("created_at DESC")
+})
+```
+
+Since v1.9.0 pages are ordered (by primary key when no scope orders them): plain
+`OFFSET`/`LIMIT` over an unordered query can repeat or skip rows between pages.
 - `Update` uses `Save` — replaces all fields (HTTP PUT semantics)
 - `Patch` uses `Updates` — only writes non-zero fields (HTTP PATCH semantics)
 - `Delete` respects GORM soft-delete behavior when the model supports it

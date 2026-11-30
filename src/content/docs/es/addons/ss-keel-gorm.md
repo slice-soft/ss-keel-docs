@@ -190,7 +190,18 @@ repo.Delete(ctx, id)
 Comportamiento tomado de la implementación real:
 
 - `FindByID` devuelve `nil, nil` cuando el registro no existe
-- `FindAll` cuenta el total de filas y devuelve `httpx.Page[T]`
+- `FindAll` cuenta el total de filas y devuelve `httpx.Page[T]`, ordenado por clave primaria
+- `FindPage(ctx, q, scopes...)` pagina las filas que seleccionan los scopes, con su total — úsalo en toda tabla compartida:
+
+```go
+repo.FindPage(ctx, q, func(db *gorm.DB) *gorm.DB {
+    return db.Where("tenant_id = ?", tenantID).Order("created_at DESC")
+})
+```
+
+Desde v1.9.0 las páginas van ordenadas (por clave primaria si ningún scope
+ordena): `OFFSET`/`LIMIT` sobre una consulta sin orden puede repetir u omitir
+filas entre páginas.
 - `Update` usa `Save` — reemplaza todos los campos (semántica HTTP PUT)
 - `Patch` usa `Updates` — solo escribe los campos no-cero (semántica HTTP PATCH)
 - `Delete` respeta el comportamiento soft-delete de GORM cuando el modelo lo soporta
