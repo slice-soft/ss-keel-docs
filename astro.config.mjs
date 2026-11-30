@@ -169,6 +169,7 @@ export default defineConfig({
                         { label: 'ss-keel-otel v1.3',   translations: { es: 'ss-keel-otel v1.3' },       slug: 'migrations/ss-keel-otel-1-3' },
                         { label: 'ss-keel-gorm v1.8',   translations: { es: 'ss-keel-gorm v1.8' },       slug: 'migrations/ss-keel-gorm-1-8' },
                         { label: 'ss-keel-mongo / redis', translations: { es: 'ss-keel-mongo / redis' }, slug: 'migrations/ss-keel-mongo-redis-tracing' },
+                        { label: 'keel CLI v1.28',      translations: { es: 'CLI keel v1.28' },          slug: 'migrations/keel-cli-1-28' },
                         { label: 'keel CLI v1.25',      translations: { es: 'CLI keel v1.25' },          slug: 'migrations/keel-cli-1-25' },
                         { label: 'keel CLI v1.24',      translations: { es: 'CLI keel v1.24' },          slug: 'migrations/keel-cli-1-24' },
                     ],

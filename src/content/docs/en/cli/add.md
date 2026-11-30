@@ -107,7 +107,7 @@ The CLI parses this structure:
 | `env` | Appends `KEY=example` into `.env` and `.env.example` if the key does not exist |
 | `property` | Appends `key=example` to `application.properties` if the key does not exist |
 | `main_import` | Adds import path to `cmd/main.go` if missing |
-| `main_code` | Inserts code into `cmd/main.go`; `guard` avoids duplicates; `anchor` accepts `"before_listen"` or `"before_modules"` |
+| `main_code` | Inserts code into `cmd/main.go`; `guard` avoids duplicates; `anchor` accepts `"before_listen"` or `"before_modules"`; `"after_app": true` puts the code right after `app := core.New(...)`, ahead of other setups (for addons that install a global Fiber middleware; CLI v1.28.0+, older CLIs use `anchor`) |
 | `create_provider_file` | Creates a new Go file (e.g. `cmd/setup_gorm.go`) with a self-contained setup function, keeping `cmd/main.go` clean; `guard` checks for the function signature before creating |
 | `note` | Prints a post-install note after wiring and `go mod tidy` finish |
 
