@@ -20,7 +20,7 @@ Los motores soportados vienen del código real del addon en `ss-keel-gorm/databa
 - SQL Server
 - Oracle
 
-**Release estable actual:** `v1.8.0` (2026-11-28)
+**Release estable actual:** `v1.10.0` (2026-11-30)
 
 :::note[Si actualizas desde v1.7.1 o anterior]
 v1.7.2 cambió SQLite a un driver en Go puro (cambian los parámetros de la DSN) y v1.8.0 agrega un span por query. Ver la [guía de migración](/es/migrations/ss-keel-gorm-1-8/).
