@@ -257,6 +257,13 @@ server.proxy-header=${SERVER_PROXY_HEADER:X-Forwarded-For}
 server.trusted-proxies=${SERVER_TRUSTED_PROXIES:private}
 ```
 
+Los valores del contexto (`Path`, `Params`, `Get`, `Query`, `IP`, `Body`) son
+copias que puedes conservar después del handler. `server.zero-copy=true` hace que
+Fiber devuelva vistas de sus buffers de petición —menos asignaciones, pero un
+valor conservado después del handler (una goroutine, una caché, un exportador de
+trazas) lee los bytes de otra petición. Actívalo solo si todo consumidor copia lo
+que guarda (`strings.Clone`).
+
 Las duraciones usan la sintaxis de Go (`30s`, `2m`, `1h30m`); un valor negativo desactiva el timeout.
 
 Sin `server.proxy-header`, `c.IP()` —y con él el log de peticiones, la

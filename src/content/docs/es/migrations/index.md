@@ -14,6 +14,7 @@ con el comportamiento más reciente y no necesitan migración.
 
 | Versión | Impacto | Guía |
 |---|---|---|
+| `ss-keel-core` v0.15.0 · otel v1.4.1 · devpanel v1.13.1 | Los valores del contexto son copias (zero-copy opcional); corrige `client.address` y el log de peticiones corruptos | [Core v0.15](/es/migrations/ss-keel-core-0-13/#v0150--los-valores-del-contexto-son-copias) |
 | `ss-keel-core` v0.14.0 | Timeout de lectura 30s por defecto; IP del cliente detrás de proxies de confianza | [Core v0.13 / v0.14](/es/migrations/ss-keel-core-0-13/#v0140--timeouts-del-servidor-y-proxies-de-confianza) |
 | `ss-keel-core` v0.13.0 · jwt v1.9.0 · devpanel v1.13.0 · otel v1.4.0 · gorm v1.8.1 · redis v1.4.1 · CLI v1.26.0 | **Seguridad**: módulos agrupados reciben prefijo y guards; cuerpo de errores; CORS; issuer JWT; DevPanel en producción | [Core v0.13 y addons](/es/migrations/ss-keel-core-0-13/) |
 | `ss-keel-otel` v1.3.0 | Telemetría: claves de atributos, nombres y estado de spans, métricas nuevas | [OpenTelemetry v1.3](/es/migrations/ss-keel-otel-1-3/) |
