@@ -5,7 +5,7 @@ description: Real-time observability dev panel for Keel applications — request
 
 `ss-keel-devpanel` is the official observability addon for Keel. It embeds a real-time UI directly in your Go binary to inspect HTTP requests, logs, addon events, registered routes, and runtime configuration — with zero external dependencies.
 
-**Current stable release:** `v1.12.0` (2026-05-08)
+**Current stable release:** `v1.14.1` (2026-11-30)
 
 ## Browse this addon
 

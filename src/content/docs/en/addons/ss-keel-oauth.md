@@ -8,7 +8,7 @@ After a successful provider flow the addon signs a JWT and returns it to the cli
 either as JSON or as a redirect with the token in the query string.
 
 **Supported providers:** Google · GitHub · GitLab
-**Current stable release:** `v1.11.1` (2026-11-28)
+**Current stable release:** `v1.15.0` (2026-11-30)
 
 ## Browse this addon
 
