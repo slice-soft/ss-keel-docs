@@ -6,7 +6,7 @@ description: Scheduled background jobs with cron expressions — implements cont
 `ss-keel-cron` runs background jobs on a cron schedule. It implements the [`Scheduler`](/en/reference/interfaces#scheduler) interface of `ss-keel-core`, so `app.RegisterScheduler` starts it when the app listens and stops it on shutdown. Expressions are parsed and scheduled by [robfig/cron v3](https://github.com/robfig/cron).
 
 **Implements:** [`contracts.Scheduler`](/en/reference/interfaces#scheduler)
-**Current stable release:** `v1.0.0` (2026-11-30)
+**Current stable release:** `v1.0.1` (2026-12-05)
 
 ## Installation
 

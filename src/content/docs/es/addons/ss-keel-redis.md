@@ -6,7 +6,7 @@ description: Cache Redis vía go-redis — implementa contracts.Cache con soport
 `ss-keel-redis` es el addon oficial de cache para Keel. Envuelve [go-redis v9](https://redis.uptrace.dev/) e implementa la interfaz `contracts.Cache` definida en `ss-keel-core`.
 
 **Implementa:** [`contracts.Cache`](/es/reference/interfaces#cache)
-**Release estable actual:** `v1.6.0` (2026-11-30)
+**Release estable actual:** `v1.6.1` (2026-12-05)
 
 ## Navega este addon
 

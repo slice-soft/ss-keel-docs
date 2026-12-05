@@ -6,7 +6,7 @@ description: Tareas en segundo plano programadas con expresiones cron — implem
 `ss-keel-cron` ejecuta tareas en segundo plano según un horario cron. Implementa la interfaz [`Scheduler`](/es/reference/interfaces#scheduler) de `ss-keel-core`, así que `app.RegisterScheduler` lo arranca cuando la app empieza a escuchar y lo detiene al apagarse. Las expresiones las interpreta y programa [robfig/cron v3](https://github.com/robfig/cron).
 
 **Implementa:** [`contracts.Scheduler`](/es/reference/interfaces#scheduler)
-**Release estable actual:** `v1.0.0` (2026-11-30)
+**Release estable actual:** `v1.0.1` (2026-12-05)
 
 ## Instalación
 

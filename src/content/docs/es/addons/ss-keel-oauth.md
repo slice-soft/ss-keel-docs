@@ -8,7 +8,7 @@ Tras un flujo exitoso con el proveedor, el addon firma un JWT y lo devuelve al c
 como JSON o como redirect con el token en el query string.
 
 **Proveedores soportados:** Google · GitHub · GitLab
-**Release estable actual:** `v1.15.0` (2026-11-30)
+**Release estable actual:** `v1.15.1` (2026-12-05)
 
 ## Navega este addon
 

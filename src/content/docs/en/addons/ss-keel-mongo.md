@@ -13,7 +13,7 @@ contracts.Repository[T, ID, httpx.PageQuery, httpx.Page[T]]
 
 On top of that contract, it exposes Mongo-native capabilities such as filter queries, direct collection access, and custom ID conversion.
 
-**Current stable release:** `v1.10.0` (2026-11-30)
+**Current stable release:** `v1.10.1` (2026-12-05)
 
 ## Browse this addon
 
