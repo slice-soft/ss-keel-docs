@@ -233,25 +233,61 @@ type Subscriber interface {
 ```go
 type MailAttachment struct {
     Filename    string
-    ContentType string
+    ContentType string // vacío: application/octet-stream
     Data        []byte
 }
 
 type Mail struct {
-    From        string
-    To          []string
-    CC          []string
-    BCC         []string
+    From        string // vacío: el default del mailer
+    ReplyTo     string
+    To, CC, BCC []string
     Subject     string
     HTMLBody    string
     TextBody    string
     Attachments []MailAttachment
+    Headers     map[string]string
+    Tags        []string          // SendGrid categories
+    Metadata    map[string]string // SendGrid custom_args
+}
+
+// TemplateMail envía una plantilla guardada en el proveedor.
+type TemplateMail struct {
+    From, ReplyTo string
+    To, CC, BCC   []string
+    TemplateID    string
+    Data          map[string]any
+    Attachments   []MailAttachment
+    Headers       map[string]string
+    Tags          []string
+    Metadata      map[string]string
+}
+
+type SendResult struct {
+    ID         string // ID del mensaje en el proveedor
+    ScheduleID string // lo que recibe Cancel; lo llenan Schedule*
 }
 
 type Mailer interface {
-    Send(ctx context.Context, mail Mail) error
+    Send(ctx context.Context, mail Mail) (SendResult, error)
+}
+
+// Opcionales: se detectan con un type assertion sobre un Mailer.
+type TemplateMailer interface {
+    SendTemplate(ctx context.Context, mail TemplateMail) (SendResult, error)
+}
+
+type BatchMailer interface {
+    SendBatch(ctx context.Context, mails []Mail) ([]SendResult, error)
+}
+
+type ScheduledMailer interface {
+    Schedule(ctx context.Context, mail Mail, at time.Time) (SendResult, error)
+    ScheduleTemplate(ctx context.Context, mail TemplateMail, at time.Time) (SendResult, error)
+    Cancel(ctx context.Context, scheduleID string) error
 }
 ```
+
+`Mailer` es la base que implementa todo backend de correo. `TemplateMailer`, `BatchMailer` y `ScheduledMailer` son opcionales: un proveedor que no puede programar no implementa `ScheduledMailer`, así un correo programado nunca sale de inmediato por error. Implementación: [`ss-keel-mail`](/es/addons/ss-keel-mail/) (SendGrid implementa `TemplateMailer` y `ScheduledMailer`; SMTP solo `Mailer`). `Send` devuelve `SendResult` desde `ss-keel-core` v0.17.0 — ver la [guía de migración](/es/migrations/ss-keel-core-0-17/).
 
 ## Storage
 

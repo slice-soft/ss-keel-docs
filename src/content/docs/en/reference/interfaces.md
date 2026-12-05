@@ -233,25 +233,61 @@ type Subscriber interface {
 ```go
 type MailAttachment struct {
     Filename    string
-    ContentType string
+    ContentType string // empty: application/octet-stream
     Data        []byte
 }
 
 type Mail struct {
-    From        string
-    To          []string
-    CC          []string
-    BCC         []string
+    From        string // empty: the mailer's default
+    ReplyTo     string
+    To, CC, BCC []string
     Subject     string
     HTMLBody    string
     TextBody    string
     Attachments []MailAttachment
+    Headers     map[string]string
+    Tags        []string          // SendGrid categories
+    Metadata    map[string]string // SendGrid custom_args
+}
+
+// TemplateMail sends a template stored in the provider.
+type TemplateMail struct {
+    From, ReplyTo string
+    To, CC, BCC   []string
+    TemplateID    string
+    Data          map[string]any
+    Attachments   []MailAttachment
+    Headers       map[string]string
+    Tags          []string
+    Metadata      map[string]string
+}
+
+type SendResult struct {
+    ID         string // provider message ID
+    ScheduleID string // what Cancel takes; set by Schedule*
 }
 
 type Mailer interface {
-    Send(ctx context.Context, mail Mail) error
+    Send(ctx context.Context, mail Mail) (SendResult, error)
+}
+
+// Optional, found with a type assertion on a Mailer.
+type TemplateMailer interface {
+    SendTemplate(ctx context.Context, mail TemplateMail) (SendResult, error)
+}
+
+type BatchMailer interface {
+    SendBatch(ctx context.Context, mails []Mail) ([]SendResult, error)
+}
+
+type ScheduledMailer interface {
+    Schedule(ctx context.Context, mail Mail, at time.Time) (SendResult, error)
+    ScheduleTemplate(ctx context.Context, mail TemplateMail, at time.Time) (SendResult, error)
+    Cancel(ctx context.Context, scheduleID string) error
 }
 ```
+
+`Mailer` is the base every mail backend implements. `TemplateMailer`, `BatchMailer` and `ScheduledMailer` are optional: a provider that cannot schedule does not implement `ScheduledMailer`, so a scheduled message never goes out immediately by mistake. Implementation: [`ss-keel-mail`](/en/addons/ss-keel-mail/) (SendGrid implements `TemplateMailer` and `ScheduledMailer`; SMTP only `Mailer`). `Send` returns `SendResult` since `ss-keel-core` v0.17.0 — see the [migration guide](/en/migrations/ss-keel-core-0-17/).
 
 ## Storage
 

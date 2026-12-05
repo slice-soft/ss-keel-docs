@@ -14,6 +14,7 @@ behaviour and need no migration.
 
 | Release | Impact | Guide |
 |---|---|---|
+| `ss-keel-core` v0.17.0 · `ss-keel-mail` v1.0.0 | `Mailer.Send` returns `SendResult`; optional template, batch and scheduled mail contracts | [Core v0.17](/en/migrations/ss-keel-core-0-17/) |
 | `keel` CLI v1.28.0 · otel v1.6.0 · devpanel v1.14.1 | OTel and DevPanel set up right after `core.New`: OAuth routes traced and logged; DevPanel requests not traced | [CLI v1.28](/en/migrations/keel-cli-1-28/) |
 | keel v1.27.0 · core v0.16.0 · all addons | **Go 1.26 minimum** (Go 1.25 is out of support) | [Go 1.26](/en/migrations/ss-keel-core-0-13/#go-126-minimum-november-2026) |
 | `ss-keel-oauth` v1.14.2 | Provider calls traced; profile calls honour `HTTPTimeout` | [OAuth v1.14](/en/migrations/ss-keel-core-0-13/#ss-keel-oauth-v114) |

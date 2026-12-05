@@ -161,6 +161,9 @@ export default defineConfig({
                         { label: 'Jobs',           translations: { es: 'Tareas' },         items: [
                             { label: 'ss-keel-cron', slug: 'addons/ss-keel-cron' },
                         ]},
+                        { label: 'Communication',  translations: { es: 'Comunicación' },   items: [
+                            { label: 'ss-keel-mail', slug: 'addons/ss-keel-mail' },
+                        ]},
                     ],
                 },
                 {
@@ -172,6 +175,7 @@ export default defineConfig({
                         { label: 'ss-keel-otel v1.3',   translations: { es: 'ss-keel-otel v1.3' },       slug: 'migrations/ss-keel-otel-1-3' },
                         { label: 'ss-keel-gorm v1.8',   translations: { es: 'ss-keel-gorm v1.8' },       slug: 'migrations/ss-keel-gorm-1-8' },
                         { label: 'ss-keel-mongo / redis', translations: { es: 'ss-keel-mongo / redis' }, slug: 'migrations/ss-keel-mongo-redis-tracing' },
+                        { label: 'ss-keel-core v0.17',  translations: { es: 'ss-keel-core v0.17' },      slug: 'migrations/ss-keel-core-0-17' },
                         { label: 'keel CLI v1.28',      translations: { es: 'CLI keel v1.28' },          slug: 'migrations/keel-cli-1-28' },
                         { label: 'keel CLI v1.25',      translations: { es: 'CLI keel v1.25' },          slug: 'migrations/keel-cli-1-25' },
                         { label: 'keel CLI v1.24',      translations: { es: 'CLI keel v1.24' },          slug: 'migrations/keel-cli-1-24' },

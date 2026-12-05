@@ -14,6 +14,7 @@ con el comportamiento más reciente y no necesitan migración.
 
 | Versión | Impacto | Guía |
 |---|---|---|
+| `ss-keel-core` v0.17.0 · `ss-keel-mail` v1.0.0 | `Mailer.Send` devuelve `SendResult`; contratos de correo opcionales para plantillas, lotes y envíos programados | [Core v0.17](/es/migrations/ss-keel-core-0-17/) |
 | CLI `keel` v1.28.0 · otel v1.6.0 · devpanel v1.14.1 | OTel y DevPanel se configuran justo después de `core.New`: las rutas de OAuth se trazan y se registran; las peticiones a DevPanel no se trazan | [CLI v1.28](/es/migrations/keel-cli-1-28/) |
 | keel v1.27.0 · core v0.16.0 · todos los addons | **Go 1.26 como mínimo** (Go 1.25 sin soporte) | [Go 1.26](/es/migrations/ss-keel-core-0-13/#go-126-como-mínimo-noviembre-2026) |
 | `ss-keel-oauth` v1.14.2 | Llamadas al proveedor trazadas; el perfil respeta `HTTPTimeout` | [OAuth v1.14](/es/migrations/ss-keel-core-0-13/#ss-keel-oauth-v114) |

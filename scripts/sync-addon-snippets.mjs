@@ -32,7 +32,7 @@ const pagesFor = (addon) => [
   `addons/ss-keel-${addon}/configuration.md`,
   "cli/add.md",
 ];
-const ADDONS = ["gorm", "mongo", "redis", "jwt", "oauth", "otel", "devpanel"];
+const ADDONS = ["gorm", "mongo", "redis", "jwt", "oauth", "otel", "devpanel", "cron", "mail"];
 const ORG = "slice-soft";
 
 const check = process.argv.includes("--check");

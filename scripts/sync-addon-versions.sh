@@ -15,7 +15,7 @@ set -euo pipefail
 ORG="slice-soft"
 DOCS_DIR="src/content/docs"
 
-ADDONS=(gorm mongo jwt oauth redis devpanel otel)
+ADDONS=(gorm mongo jwt oauth redis devpanel otel cron mail)
 
 # Label used by each locale for the version line.
 label_for() {

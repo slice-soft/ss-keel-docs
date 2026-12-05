@@ -34,7 +34,7 @@ type Config struct {
     JWTSecret string
 
     // Email (ss-keel-mail)
-    ResendAPIKey string
+    SendGridAPIKey string
 }
 
 func Load() Config {
@@ -47,7 +47,7 @@ func Load() Config {
         DatabaseURL:  mustGetEnv("DATABASE_URL"),
         RedisURL:     getEnv("REDIS_URL", "redis://localhost:6379"),
         JWTSecret:    mustGetEnv("JWT_SECRET"),
-        ResendAPIKey: os.Getenv("RESEND_API_KEY"),
+        SendGridAPIKey: os.Getenv("SENDGRID_API_KEY"),
     }
 }
 
