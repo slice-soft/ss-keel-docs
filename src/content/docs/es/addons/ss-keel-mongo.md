@@ -13,7 +13,7 @@ contracts.Repository[T, ID, httpx.PageQuery, httpx.Page[T]]
 
 Encima de ese contrato, expone capacidades nativas de Mongo como consultas por filtro, acceso directo a colecciones y conversión personalizada de IDs.
 
-**Release estable actual:** `v1.10.0` (2026-11-30)
+**Release estable actual:** `v1.10.1` (2026-12-05)
 
 ## Navega este addon
 
