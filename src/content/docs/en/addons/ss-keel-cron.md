@@ -54,7 +54,8 @@ func setupCron(app *core.App, log contracts.Logger) *sscron.Scheduler {
 	}
 	app.RegisterScheduler(scheduler)
 	return scheduler
-}```
+}
+```
 
 and adds to `cmd/main.go`:
 
