@@ -20,6 +20,9 @@ jobs:
   build:
     name: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read  # @slice-soft/ss-design-system comes from GitHub Packages
     steps:
       - uses: actions/checkout@v4
 
@@ -29,6 +32,8 @@ jobs:
           cache: npm
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build the site
         run: npm run build
