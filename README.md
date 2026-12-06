@@ -50,6 +50,10 @@ For changes to the framework itself, open a PR in the [core repo](https://github
 
 ## Community
 
+- 💬 **Questions and chat:** [SliceSoft Discord](https://discord.gg/JTTXyX5cEQ), channel `#help`
+- 🐛 **Bugs, ideas and proposals:** [open an issue](https://github.com/slice-soft/ss-keel-docs/issues/new/choose)
+- 📜 **Governance** (shared by every SliceSoft project):
+
 | Document | |
 |---|---|
 | [CONTRIBUTING.md](https://github.com/slice-soft/ss-community/blob/main/CONTRIBUTING.md) | Workflow, commit conventions, and PR guidelines |

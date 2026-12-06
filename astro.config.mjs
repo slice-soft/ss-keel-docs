@@ -52,6 +52,7 @@ export default defineConfig({
             ],
             social: [
                 { icon: 'github', label: 'GitHub', href: 'https://github.com/slice-soft/ss-keel-core' },
+                { icon: 'discord', label: 'Discord', href: 'https://discord.gg/JTTXyX5cEQ' },
             ],
             editLink: {
                 baseUrl: 'https://github.com/slice-soft/ss-keel-docs/edit/main/',

@@ -5,6 +5,16 @@ description: Gobernanza, estándares y mantenimiento del proyecto Keel.
 
 Keel es un proyecto open source mantenido por [SliceSoft](https://github.com/slice-soft). El repositorio comunitario ([slice-soft/ss-community](https://github.com/slice-soft/ss-community)) es la fuente de verdad para gobernanza, estándares y políticas compartidas entre repositorios.
 
+## Dónde conversar
+
+| Lugar | Para qué |
+|---|---|
+| [Discord de SliceSoft](https://discord.gg/JTTXyX5cEQ) | Preguntas en `#help`, mostrar lo que construiste en `#showcase`, novedades de releases y conversación |
+| Issues de GitHub en cada repositorio | Reportes de bugs, solicitudes de funcionalidades y RFCs (los formularios te guían por tipo) |
+| [ss-community](https://github.com/slice-soft/ss-community) | Gobernanza: las reglas comunes a todos los repositorios |
+
+Los issues y RFCs nuevos se publican automáticamente en Discord, así que también puedes seguirlos allí.
+
 ## Ecosistema de repositorios
 
 | Repositorio | Propósito |
