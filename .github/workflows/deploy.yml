@@ -3,10 +3,23 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Preview on every PR push (Cloudflare preview branch, never production).
+  pull_request:
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
+
+# One deploy per branch or PR; a new PR push cancels the older preview build.
+concurrency:
+  group: deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   deploy:
+    permissions:
+      contents: read
+      packages: read
+      deployments: write
+      pull-requests: write
     uses: slice-soft/ss-pipeline/.github/workflows/pages-deploy.yml@v0
     with:
       project-name: ss-keel-docs
