@@ -52,7 +52,7 @@ For changes to the framework itself, open a PR in the [core repo](https://github
 
 - 💬 **Questions and chat:** [SliceSoft Discord](https://discord.gg/JTTXyX5cEQ), channel `#help`
 - 🐛 **Bugs, ideas and proposals:** [open an issue](https://github.com/slice-soft/ss-keel-docs/issues/new/choose)
-- 📜 **Governance** (shared by every SliceSoft project):
+- 📜 **Governance:** the rules for every SliceSoft project live in [ss-community](https://github.com/slice-soft/ss-community). Key documents:
 
 | Document | |
 |---|---|
