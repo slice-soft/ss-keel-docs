@@ -13,20 +13,18 @@ export default defineConfig({
                 replacesTitle: false,
             },
             favicon: '/favicon.svg',
-            customCss: ['./src/styles/custom.css'],
+            customCss: [
+                // Design system from the package (GitHub Packages): tokens and dark theme.
+                '@slice-soft/ss-design-system/css',
+                '@slice-soft/ss-design-system/css/dark',
+                './src/styles/custom.css',
+            ],
             defaultLocale: 'en',
             locales: {
                 en: { label: 'English'},
                 es: { label: 'Español', lang: 'es'},
             },
             head: [
-                {
-                    tag: 'link',
-                    attrs: {
-                        rel: 'stylesheet',
-                        href: 'https://cdn.slicesoft.dev/design-system/ss-design-system-v1.0.3/css/_variables.css',
-                    },
-                },
                 {
                     tag: 'link',
                     attrs: {
