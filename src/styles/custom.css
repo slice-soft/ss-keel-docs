@@ -2,20 +2,14 @@
    SliceSoft × Keel — Starlight theme overrides
    ───────────────────────────────────────────── */
 
-/* Keel brand on top of the design system: blue primary in both themes.
-   Moves to a `keel` brand in ss-design-system once it exists. */
-:root {
-  --ss-color-primary: #3b82f6;
-  --ss-color-primary-hover: #2563eb;
-  --ss-color-primary-text: #3b82f6;
-  --ss-color-primary-foreground: #ffffff;
-}
+/* Colors come from the design system's default (SliceSoft) brand.
+   The neutral grays below are Keel's own. */
 
 /* Dark theme (default) */
 :root[data-theme='dark'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 12%, transparent);
   --sl-color-accent:        var(--ss-color-primary);
-  --sl-color-accent-high:   #93c5fd;
+  --sl-color-accent-high:   var(--ss-colors-blue-300);
 
   --sl-color-white:         #e6edf3;
   --sl-color-gray-1:        #cdd9e5;
@@ -37,8 +31,8 @@
 /* Light theme */
 :root[data-theme='light'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 8%, transparent);
-  --sl-color-accent:        var(--ss-color-primary-hover);
-  --sl-color-accent-high:   #1d4ed8;
+  --sl-color-accent:        var(--ss-color-primary);
+  --sl-color-accent-high:   var(--ss-color-primary-hover);
 
   --sl-color-white:         #24292f;
   --sl-color-gray-1:        #24292f;
@@ -61,7 +55,7 @@
 :root {
   /* Inter is loaded in astro.config.mjs (the design system's own sans is Sora). */
   --sl-font: Inter, system-ui, -apple-system, sans-serif;
-  --sl-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --sl-font-mono: var(--ss-type-family-mono), ui-monospace, monospace;
   --sl-text-base: 15px;
 }
 
@@ -83,7 +77,7 @@
 /* Active sidebar link — ensure text is visible over accent background */
 .sidebar a[aria-current='page'],
 .sidebar a[data-current-page] {
-  color: #ffffff !important;
+  color: var(--ss-color-primary-foreground) !important;
 }
 
 /* ── Code blocks ── */
@@ -117,7 +111,7 @@ table th {
 
 /* ── Aside / callout accent ── */
 .starlight-aside--note {
-  --sl-color-asides-text-accent: var(--ss-color-primary);
+  --sl-color-asides-text-accent: var(--ss-color-primary-text);
   --sl-color-asides-border: color-mix(in srgb, var(--ss-color-primary) 40%, transparent);
   background: color-mix(in srgb, var(--ss-color-primary) 6%, transparent);
 }
@@ -129,7 +123,7 @@ table th {
 }
 
 .sl-footer-brand a {
-  color: var(--ss-color-primary);
+  color: var(--ss-color-primary-text);
   text-decoration: none;
 }
 
