@@ -16,7 +16,7 @@
   --sl-color-gray-2:        var(--ss-color-muted-foreground);
   --sl-color-gray-3:        color-mix(in srgb, var(--ss-color-muted-foreground) 80%, var(--ss-color-background));
   --sl-color-gray-4:        color-mix(in srgb, var(--ss-color-foreground) 20%, var(--ss-color-background));
-  --sl-color-gray-5:        var(--ss-color-surface-alt);
+  --sl-color-gray-5:        var(--ss-color-border);
   --sl-color-gray-6:        var(--ss-color-surface);
   --sl-color-black:         var(--ss-color-background);
 
