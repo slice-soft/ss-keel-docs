@@ -5,6 +5,14 @@
 /* Colors come from the design system's default (SliceSoft) brand.
    The neutral grays below are Keel's own. */
 
+/* Keel shows brand.primary (#3b82f6) in both themes, like its landing. */
+:root {
+  --ss-color-primary: var(--ss-brand-primary);
+  --ss-color-primary-hover: var(--ss-brand-primary-hover);
+  --ss-color-primary-text: var(--ss-brand-primary);
+  --ss-color-primary-foreground: var(--ss-colors-white);
+}
+
 /* Dark theme (default) */
 :root[data-theme='dark'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 12%, transparent);
@@ -31,8 +39,8 @@
 /* Light theme */
 :root[data-theme='light'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 8%, transparent);
-  --sl-color-accent:        var(--ss-color-primary);
-  --sl-color-accent-high:   var(--ss-color-primary-hover);
+  --sl-color-accent:        var(--ss-color-primary-hover);
+  --sl-color-accent-high:   var(--ss-colors-blue-700);
 
   --sl-color-white:         #24292f;
   --sl-color-gray-1:        #24292f;
