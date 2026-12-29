@@ -116,18 +116,3 @@ table th {
   --sl-color-asides-border: color-mix(in srgb, var(--ss-color-primary) 40%, transparent);
   background: color-mix(in srgb, var(--ss-color-primary) 6%, transparent);
 }
-
-/* ── "Made by SliceSoft" footer brand ── */
-.sl-footer-brand {
-  font-size: 12px;
-  color: var(--sl-color-gray-3);
-}
-
-.sl-footer-brand a {
-  color: var(--ss-color-primary-text);
-  text-decoration: none;
-}
-
-.sl-footer-brand a:hover {
-  text-decoration: underline;
-}
