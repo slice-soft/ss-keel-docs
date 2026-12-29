@@ -2,66 +2,60 @@
    SliceSoft × Keel — Starlight theme overrides
    ───────────────────────────────────────────── */
 
-/* Keel brand on top of the design system: blue primary in both themes.
-   Moves to a `keel` brand in ss-design-system once it exists. */
-:root {
-  --ss-color-primary: #3b82f6;
-  --ss-color-primary-hover: #2563eb;
-  --ss-color-primary-text: #3b82f6;
-  --ss-color-primary-foreground: #ffffff;
-}
+/* Colors and fonts come from the design system's default (SliceSoft) brand;
+   this file only maps them to Starlight's variables. */
 
 /* Dark theme (default) */
 :root[data-theme='dark'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 12%, transparent);
   --sl-color-accent:        var(--ss-color-primary);
-  --sl-color-accent-high:   #93c5fd;
+  --sl-color-accent-high:   var(--ss-color-primary-text);
 
-  --sl-color-white:         #e6edf3;
-  --sl-color-gray-1:        #cdd9e5;
-  --sl-color-gray-2:        #8b949e;
-  --sl-color-gray-3:        #6e7681;
-  --sl-color-gray-4:        #30363d;
-  --sl-color-gray-5:        #21262d;
-  --sl-color-gray-6:        #161b22;
-  --sl-color-black:         #010409;
+  --sl-color-white:         var(--ss-color-foreground);
+  --sl-color-gray-1:        color-mix(in srgb, var(--ss-color-foreground) 88%, var(--ss-color-background));
+  --sl-color-gray-2:        var(--ss-color-muted-foreground);
+  --sl-color-gray-3:        color-mix(in srgb, var(--ss-color-muted-foreground) 80%, var(--ss-color-background));
+  --sl-color-gray-4:        color-mix(in srgb, var(--ss-color-foreground) 20%, var(--ss-color-background));
+  --sl-color-gray-5:        var(--ss-color-border);
+  --sl-color-gray-6:        var(--ss-color-surface);
+  --sl-color-black:         var(--ss-color-background);
 
-  --sl-color-bg:            #0d1117;
-  --sl-color-bg-nav:        #010409;
-  --sl-color-bg-sidebar:    #010409;
-  --sl-color-bg-inline-code: rgba(99, 110, 123, 0.15);
-  --sl-color-hairline:      #30363d;
-  --sl-color-hairline-light: #21262d;
+  --sl-color-bg:            var(--ss-color-background);
+  --sl-color-bg-nav:        var(--ss-color-background);
+  --sl-color-bg-sidebar:    var(--ss-color-background);
+  --sl-color-bg-inline-code: color-mix(in srgb, var(--ss-color-foreground) 8%, transparent);
+  --sl-color-hairline:      var(--ss-color-border);
+  --sl-color-hairline-light: var(--ss-color-border);
 }
 
 /* Light theme */
 :root[data-theme='light'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 8%, transparent);
-  --sl-color-accent:        var(--ss-color-primary-hover);
-  --sl-color-accent-high:   #1d4ed8;
+  --sl-color-accent:        var(--ss-color-primary-text);
+  --sl-color-accent-high:   var(--ss-color-primary-hover);
 
-  --sl-color-white:         #24292f;
-  --sl-color-gray-1:        #24292f;
-  --sl-color-gray-2:        #57606a;
-  --sl-color-gray-3:        #6e7781;
-  --sl-color-gray-4:        #d0d7de;
-  --sl-color-gray-5:        #eaeef2;
-  --sl-color-gray-6:        #f6f8fa;
-  --sl-color-black:         #f6f8fa;
+  --sl-color-white:         var(--ss-color-foreground);
+  --sl-color-gray-1:        var(--ss-color-foreground);
+  --sl-color-gray-2:        var(--ss-color-muted-foreground);
+  --sl-color-gray-3:        var(--ss-color-muted-foreground);
+  --sl-color-gray-4:        var(--ss-color-border);
+  --sl-color-gray-5:        var(--ss-color-border);
+  --sl-color-gray-6:        var(--ss-color-surface);
+  --sl-color-black:         var(--ss-color-surface);
 
-  --sl-color-bg:            #ffffff;
-  --sl-color-bg-nav:        #f6f8fa;
-  --sl-color-bg-sidebar:    #f6f8fa;
-  --sl-color-bg-inline-code: rgba(175, 184, 193, 0.2);
-  --sl-color-hairline:      #d0d7de;
-  --sl-color-hairline-light: #eaeef2;
+  --sl-color-bg:            var(--ss-color-background);
+  --sl-color-bg-nav:        var(--ss-color-surface);
+  --sl-color-bg-sidebar:    var(--ss-color-surface);
+  --sl-color-bg-inline-code: color-mix(in srgb, var(--ss-color-foreground) 6%, transparent);
+  --sl-color-hairline:      var(--ss-color-border);
+  --sl-color-hairline-light: var(--ss-color-border);
 }
 
 /* ── Typography ── */
 :root {
-  /* Inter is loaded in astro.config.mjs (the design system's own sans is Sora). */
-  --sl-font: Inter, system-ui, -apple-system, sans-serif;
-  --sl-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  /* The design system names the fonts; astro.config.mjs loads them. */
+  --sl-font: var(--ss-type-family-sans);
+  --sl-font-mono: var(--ss-type-family-mono), ui-monospace, monospace;
   --sl-text-base: 15px;
 }
 
@@ -73,39 +67,40 @@
 
 /* ── Sidebar ── */
 :root[data-theme='dark'] .sidebar-pane {
-  border-right-color: #21262d;
+  border-right-color: var(--sl-color-hairline-light);
 }
 
 :root[data-theme='light'] .sidebar-pane {
-  border-right-color: #d0d7de;
+  border-right-color: var(--sl-color-hairline);
 }
 
 /* Active sidebar link — ensure text is visible over accent background */
 .sidebar a[aria-current='page'],
 .sidebar a[data-current-page] {
-  color: #ffffff !important;
+  color: var(--ss-color-primary-foreground) !important;
+  background-color: var(--ss-color-primary);
 }
 
 /* ── Code blocks ── */
 :root[data-theme='dark'] .expressive-code .frame {
-  --ec-frm-edBrdCol: #30363d;
-  --ec-brdCol: #30363d;
+  --ec-frm-edBrdCol: var(--sl-color-hairline);
+  --ec-brdCol: var(--sl-color-hairline);
 }
 
 /* ── Inline code ── */
 :root[data-theme='dark'] code:not([class]) {
-  color: #e6edf3;
-  background: rgba(99, 110, 123, 0.15);
-  border: 1px solid #30363d;
-  border-radius: 4px;
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg-inline-code);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--ss-radius-sm);
   padding: 1px 6px;
 }
 
 :root[data-theme='light'] code:not([class]) {
-  color: #24292f;
-  background: rgba(175, 184, 193, 0.2);
-  border: 1px solid #d0d7de;
-  border-radius: 4px;
+  color: var(--sl-color-white);
+  background: var(--sl-color-bg-inline-code);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--ss-radius-sm);
   padding: 1px 6px;
 }
 
@@ -117,22 +112,7 @@ table th {
 
 /* ── Aside / callout accent ── */
 .starlight-aside--note {
-  --sl-color-asides-text-accent: var(--ss-color-primary);
+  --sl-color-asides-text-accent: var(--ss-color-primary-text);
   --sl-color-asides-border: color-mix(in srgb, var(--ss-color-primary) 40%, transparent);
   background: color-mix(in srgb, var(--ss-color-primary) 6%, transparent);
-}
-
-/* ── "Made by SliceSoft" footer brand ── */
-.sl-footer-brand {
-  font-size: 12px;
-  color: var(--sl-color-gray-3);
-}
-
-.sl-footer-brand a {
-  color: var(--ss-color-primary);
-  text-decoration: none;
-}
-
-.sl-footer-brand a:hover {
-  text-decoration: underline;
 }
