@@ -31,7 +31,7 @@
 /* Light theme */
 :root[data-theme='light'] {
   --sl-color-accent-low:    color-mix(in srgb, var(--ss-color-primary) 8%, transparent);
-  --sl-color-accent:        var(--ss-color-primary);
+  --sl-color-accent:        var(--ss-color-primary-text);
   --sl-color-accent-high:   var(--ss-color-primary-hover);
 
   --sl-color-white:         var(--ss-color-foreground);
