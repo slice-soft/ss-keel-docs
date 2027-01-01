@@ -24,22 +24,31 @@ keel n [project-name]
 
 ## Interactive flow (without `--yes`)
 
-The command prompts, in this order:
+The command asks one question: **where the code will live**. Keel adds the project name.
 
-1. Project name (if not passed as argument)
-2. Module host: `GitHub`, `GitLab`, `Custom domain` or `Local module`
-3. Owner/group/domain based on host
-4. Confirmation or manual editing of `module path`
-5. Use of Air and creation of `.air.toml`
-6. `.env` support
-7. Initialize Git repository
-8. Install dependencies (`go mod tidy`)
+| You answer | Module path of `my-app` |
+|---|---|
+| `github.com/acme` | `github.com/acme/my-app` |
+| `gitlab.com/group/team` | `gitlab.com/group/team/my-app` |
+| `code.example.com` | `code.example.com/my-app` |
+| (empty) | `my-app`, a local module |
+
+Keel remembers the answer in `~/.keel/defaults.json` and suggests it for the next project.
+
+It asks something else in two cases:
+
+- The project name, if you did not pass it as an argument.
+- Whether to install [Air](https://github.com/air-verse/air), if it is not in your `PATH`. If you decline, `keel run dev` uses `go run`, without live reload.
 
 ## Flags
 
 | Flag | Description |
 |---|---|
 | `--yes`, `-y` | Skips prompts and applies defaults |
+| `--no-air` | Does not use Air; `keel run dev` uses `go run` |
+| `--no-env` | Does not create `.env` and `.env.example` |
+| `--no-git` | Does not initialize a Git repository |
+| `--no-install` | Does not run `go mod tidy` |
 | `--without-starter-module` | Does not create `internal/modules/starter` |
 | `--with-folder-structure` | Creates an opinionated structure (`middleware`, `guards`, `scheduler`, etc.) |
 
@@ -62,7 +71,7 @@ Optional:
 
 ## Post-setup it may run
 
-Depending on your answers:
+Unless you turn it off with a flag:
 
 - `git init <appName>`
 - `go mod tidy`
@@ -72,17 +81,12 @@ If something fails, the command continues and shows warnings (`⚠`) in the cons
 
 ## Automatic mode (`--yes`)
 
-Defaults applied by the CLI:
+It asks nothing and uses the same defaults: Air, `.env`, Git and `go mod tidy`. If Air is missing, it installs it, unless you pass `--no-air`.
 
-- `moduleName = github.com/my-github-user/<app>`
-- `useAir = true`
-- `includeAirConfig = true`
-- `useEnv = true`
-- `initGit = true`
-- `installDeps = true`
+The module path uses the location Keel remembers from your last interactive `keel new`.
 
-:::caution[Required review]
-With `--yes`, fix the `module` in `go.mod` before pushing the project.
+:::caution[First project with --yes]
+If there is no remembered location, the module is `github.com/my-github-user/<app>` and the initial commit is skipped. Replace that path in `go.mod` and in the imports before publishing the project.
 :::
 
 ## Examples

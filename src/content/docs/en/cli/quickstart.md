@@ -25,7 +25,7 @@ keel new my-api --yes
 ```
 
 :::caution[If you use `--yes`]
-The module is generated with a placeholder (`github.com/my-github-user/<app>`). Review and fix `go.mod` before publishing the repository.
+The module uses the location you gave in your last interactive `keel new`. If there is none, it is a placeholder (`github.com/my-github-user/<app>`): replace it in `go.mod` and in the imports before publishing the repository.
 :::
 
 ## 3) Enter the project and run development

@@ -24,22 +24,31 @@ keel n [project-name]
 
 ## Flujo interactivo (sin `--yes`)
 
-El comando solicita, en este orden:
+El comando hace una sola pregunta: **dónde vivirá el código**. Keel agrega el nombre del proyecto.
 
-1. Nombre del proyecto (si no viene por argumento)
-2. Host del módulo: `GitHub`, `GitLab`, `Custom domain` o `Local module`
-3. Owner/grupo/dominio según host
-4. Confirmación o edición manual de `module path`
-5. Uso de Air y creación de `.air.toml`
-6. Soporte `.env`
-7. Inicializar repositorio Git
-8. Instalar dependencias (`go mod tidy`)
+| Respondes | Ruta del módulo de `my-app` |
+|---|---|
+| `github.com/acme` | `github.com/acme/my-app` |
+| `gitlab.com/grupo/equipo` | `gitlab.com/grupo/equipo/my-app` |
+| `code.example.com` | `code.example.com/my-app` |
+| (vacío) | `my-app`, un módulo local |
+
+Keel recuerda la respuesta en `~/.keel/defaults.json` y la sugiere en el próximo proyecto.
+
+Pregunta algo más en dos casos:
+
+- El nombre del proyecto, si no lo pasaste por argumento.
+- Si quieres instalar [Air](https://github.com/air-verse/air), cuando no está en tu `PATH`. Si dices que no, `keel run dev` usa `go run`, sin live reload.
 
 ## Flags
 
 | Flag | Descripción |
 |---|---|
 | `--yes`, `-y` | Salta prompts y aplica defaults |
+| `--no-air` | No usa Air; `keel run dev` usa `go run` |
+| `--no-env` | No crea `.env` ni `.env.example` |
+| `--no-git` | No inicializa un repositorio Git |
+| `--no-install` | No ejecuta `go mod tidy` |
 | `--without-starter-module` | No crea `internal/modules/starter` |
 | `--with-folder-structure` | Crea estructura opinada (`middleware`, `guards`, `scheduler`, etc.) |
 
@@ -62,7 +71,7 @@ Opcionales:
 
 ## Post-setup que puede ejecutar
 
-Dependiendo de tus respuestas:
+Salvo que lo desactives con un flag:
 
 - `git init <appName>`
 - `go mod tidy`
@@ -72,17 +81,12 @@ Si algo falla, el comando continúa y muestra advertencias (`⚠`) en consola.
 
 ## Modo automático (`--yes`)
 
-Defaults aplicados por el CLI:
+No pregunta nada y usa los mismos defaults: Air, `.env`, Git y `go mod tidy`. Si falta Air, lo instala, salvo que pases `--no-air`.
 
-- `moduleName = github.com/my-github-user/<app>`
-- `useAir = true`
-- `includeAirConfig = true`
-- `useEnv = true`
-- `initGit = true`
-- `installDeps = true`
+La ruta del módulo usa la ubicación que Keel recuerda de tu último `keel new` interactivo.
 
-:::caution[Revisión obligatoria]
-Con `--yes`, corrige el `module` de `go.mod` antes de subir el proyecto.
+:::caution[Primer proyecto con --yes]
+Si no hay una ubicación recordada, el módulo es `github.com/my-github-user/<app>` y se omite el commit inicial. Reemplaza esa ruta en `go.mod` y en los imports antes de publicar el proyecto.
 :::
 
 ## Ejemplos
