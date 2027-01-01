@@ -25,7 +25,7 @@ keel new my-api --yes
 ```
 
 :::caution[Si usas `--yes`]
-El módulo se genera con placeholder (`github.com/my-github-user/<app>`). Revisa y corrige `go.mod` antes de publicar el repositorio.
+El módulo usa la ubicación que diste en tu último `keel new` interactivo. Si no hay ninguna, es un placeholder (`github.com/my-github-user/<app>`): reemplázalo en `go.mod` y en los imports antes de publicar el repositorio.
 :::
 
 ## 3) Entra al proyecto y ejecuta desarrollo
