@@ -236,6 +236,9 @@ sqlite3 ./app.db < db/schema/users.sql      # sqlite
 psql "$DATABASE_URL" -f db/schema/users.sql # postgres
 ```
 
+For a database you already use, see
+[Applying the schema](/en/cli/generate/#applying-the-schema).
+
 The generated entity pins the table with a `TableName()` method so it matches the
 DDL — without one, GORM would derive `users_entities` from the Go type. `keel
 doctor` fails when a GORM-backed module has no schema file.

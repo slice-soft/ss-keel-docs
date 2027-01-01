@@ -152,12 +152,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 ```
 
-Apply it when provisioning the database:
-
-```bash
-sqlite3 ./app.db < db/schema/users.sql      # sqlite
-psql "$DATABASE_URL" -f db/schema/users.sql # postgres
-```
+How you apply it depends on the database: see [Applying the schema](#applying-the-schema).
 
 The DDL is generated for the engine the project is configured for. The CLI reads
 `DATABASE_ENGINE` from `.env` first, then the default declared by
@@ -172,6 +167,31 @@ and a warning comment.
 required by the repository contract. Timestamps are Unix milliseconds. The `name`
 column is a placeholder: replace it with your real columns as you replace the
 placeholder field on the entity.
+
+### Applying the schema
+
+Replace the `name` placeholder with your real columns first.
+
+**Local or test database.** Run the file directly:
+
+```bash
+sqlite3 ./app.db < db/schema/users.sql      # sqlite
+psql "$DATABASE_URL" -f db/schema/users.sql # postgres
+```
+
+The file only creates the table if it does not exist. If you change the columns
+later, running it again does not update the table. While the data is disposable,
+delete the table, or the `app.db` file on SQLite, and apply the file again.
+
+**Database you already use.** Make the change where you manage that schema, such
+as your migration tool or your team's SQL scripts:
+
+- If the table is new, copy the `CREATE TABLE` there.
+- If the table already exists, add only what is missing with `ALTER TABLE`. The
+  repository needs `id`, `created_at` and `updated_at`.
+
+Keep `db/schema/<table>.sql` up to date with the real table: `keel doctor` checks
+that the file exists, but it does not compare it with your database.
 
 ### The table name is pinned
 

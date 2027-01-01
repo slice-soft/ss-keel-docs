@@ -184,6 +184,9 @@ sqlite3 ./app.db < db/schema/users.sql      # sqlite
 psql "$DATABASE_URL" -f db/schema/users.sql # postgres
 ```
 
+Si ya tienes una base de datos en uso, mira
+[Aplicar el esquema](/es/cli/generate/#aplicar-el-esquema).
+
 `keel doctor` falla cuando un módulo con GORM no tiene su archivo de esquema — sin
 la tabla, todos los endpoints de ese módulo responden 500 en la primera petición.
 Los módulos con Mongo no necesitan equivalente: las colecciones se crean bajo
