@@ -187,6 +187,9 @@ sqlite3 ./app.db < db/schema/users.sql      # sqlite
 psql "$DATABASE_URL" -f db/schema/users.sql # postgres
 ```
 
+For a database you already use, see
+[Applying the schema](/en/cli/generate/#applying-the-schema).
+
 `keel doctor` fails when a GORM-backed module has no schema file — without the
 table, every endpoint of that module answers 500 at the first request. Mongo
 modules need no equivalent: collections are created on demand.

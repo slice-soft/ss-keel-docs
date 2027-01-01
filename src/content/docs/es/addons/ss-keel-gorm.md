@@ -237,6 +237,9 @@ sqlite3 ./app.db < db/schema/users.sql      # sqlite
 psql "$DATABASE_URL" -f db/schema/users.sql # postgres
 ```
 
+Si ya tienes una base de datos en uso, mira
+[Aplicar el esquema](/es/cli/generate/#aplicar-el-esquema).
+
 La entidad generada fija la tabla con un método `TableName()` para que coincida
 con el DDL — sin él, GORM derivaría `users_entities` del tipo Go. `keel doctor`
 falla cuando un módulo con GORM no tiene su archivo de esquema.

@@ -154,12 +154,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 ```
 
-Aplícalo al aprovisionar la base de datos:
-
-```bash
-sqlite3 ./app.db < db/schema/users.sql      # sqlite
-psql "$DATABASE_URL" -f db/schema/users.sql # postgres
-```
+Cómo aplicarlo depende de la base de datos: mira [Aplicar el esquema](#aplicar-el-esquema).
 
 El DDL se genera para el motor que tiene configurado el proyecto. El CLI lee
 `DATABASE_ENGINE` de `.env` primero, luego el valor por defecto declarado en
@@ -174,6 +169,31 @@ comentario de aviso.
 contrato del repositorio. Las marcas de tiempo son milisegundos Unix. La columna
 `name` es un placeholder: sustitúyela por tus columnas reales igual que
 sustituyes el campo placeholder de la entidad.
+
+### Aplicar el esquema
+
+Antes, reemplaza la columna de ejemplo `name` por tus columnas reales.
+
+**Base de datos local o de pruebas.** Ejecuta el archivo directamente:
+
+```bash
+sqlite3 ./app.db < db/schema/users.sql      # sqlite
+psql "$DATABASE_URL" -f db/schema/users.sql # postgres
+```
+
+El archivo solo crea la tabla si no existe. Si después cambias las columnas,
+ejecutarlo otra vez no actualiza la tabla. Mientras los datos sean desechables,
+borra la tabla, o el archivo `app.db` en SQLite, y aplica el archivo de nuevo.
+
+**Base de datos que ya usas.** Haz el cambio donde administras ese esquema, como
+tu herramienta de migraciones o los scripts SQL de tu equipo:
+
+- Si la tabla es nueva, copia ahí el `CREATE TABLE`.
+- Si la tabla ya existe, agrega solo lo que falte con `ALTER TABLE`. El
+  repositorio necesita `id`, `created_at` y `updated_at`.
+
+Mantén `db/schema/<tabla>.sql` al día con la tabla real: `keel doctor` verifica
+que el archivo exista, pero no lo compara con tu base de datos.
 
 ### El nombre de la tabla queda fijado
 
